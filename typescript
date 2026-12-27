@@ -1,0 +1,50 @@
+Script started on 2026-12-27 20:22:20+07:00 [TERM="xterm-256color" TTY="/dev/pts/7" COLUMNS="88" LINES="41"]
+[1;36m[CONFIG] Validating configuration...[0m
+[1;32m[CONFIG] ✓ Configuration valid[0m
+[H[2J[3J[1;32mWelcome back, S.Muhardika![0m
+[1;30mStatus: Online | User: S.Muhardika[0m
+--------------------------------------
+[1;30m  Ketik 'bantuan' untuk lihat semua perintah.[0m
+--------------------------------------
+[1;30m  UA aktif : Mac Chrome[0m
+[?2004h[0;32m.../AndroidIDEProjects/Shimaniwa[0m [0;97m$[0m push
+[?2004l[1;36m=== Universal Git Push ===[0m
+[1;34m[INFO][0m Direktori: /storage/emulated/0/AndroidIDEProjects/Shimaniwa
+[1;34m[INFO][0m Remote origin: https://github.com/S-Muhardika/Shimaniwa.git
+[1;34m[INFO][0m Menambahkan file (git add .)...
+[1;34m[INFO][0m Commit: "Update Shimaniwa 2026-12-27 20:22"...
+[main a3987a0] Update Shimaniwa 2026-12-27 20:22
+ 56 files changed, 139 insertions(+), 99 deletions(-)
+ create mode 100644 .kotlin/sessions/kotlin-compiler-3267149925457515702.salive
+ create mode 100644 app/build/intermediates/assets/debug/mergeDebugAssets/art/ladang.png
+ create mode 100644 app/build/intermediates/assets/debug/mergeDebugAssets/art/tanam_padi.png
+ create mode 100644 app/build/intermediates/assets/debug/mergeDebugAssets/art/tanam_stroberi.png
+ create mode 100644 app/build/intermediates/assets/debug/mergeDebugAssets/art/tanam_wortel.png
+ create mode 100644 app/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/art/ladang.png.jar
+ create mode 100644 app/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/art/tanam_padi.png.jar
+ create mode 100644 app/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/art/tanam_stroberi.png.jar
+ create mode 100644 app/build/intermediates/compressed_assets/debug/compressDebugAssets/out/assets/art/tanam_wortel.png.jar
+ create mode 100644 app/build/intermediates/merged_res/debug/mergeDebugResources/raw_koin.wav.flat
+ create mode 100644 app/build/intermediates/merged_res/debug/mergeDebugResources/raw_naik_level.wav.flat
+ create mode 100644 app/build/intermediates/merged_res/debug/mergeDebugResources/raw_panen.wav.flat
+ create mode 100644 app/build/intermediates/merged_res/debug/mergeDebugResources/raw_tanam.wav.flat
+ create mode 100644 app/build/intermediates/packaged_res/debug/packageDebugResources/raw/koin.wav
+ create mode 100644 app/build/intermediates/packaged_res/debug/packageDebugResources/raw/naik_level.wav
+ create mode 100644 app/build/intermediates/packaged_res/debug/packageDebugResources/raw/panen.wav
+ create mode 100644 app/build/intermediates/packaged_res/debug/packageDebugResources/raw/tanam.wav
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/META-INF/app_debug.kotlin_module
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/IslandView$commit$$inlined$sortedBy$1.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/IslandView$drawWorld$$inlined$sortedBy$1.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/IslandView$lay$$inlined$sortedBy$1.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/IslandView$request$$inlined$sortBy$1.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/IslandView$scaler$1.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/IslandView$special$$inlined$sortedBy$1.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/IslandView.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/IslandViewKt.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/Placed.class
+ delete mode 100644 app/build/tmp/kotlin-classes/debug/com/shimaniwa/game/Spot.class
+ create mode 100644 typescript
+[1;34m[INFO][0m Mengambil perubahan remote...
+From https://github.com/S-Muhardika/Shimaniwa
+ * branch            main       -> FETCH_HEAD
+[1;34m[INFO][0m Local branch behind 

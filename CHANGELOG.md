@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+- Kolam dan saluran air menyatu dengan tepi lebih halus; rumput tidak lagi berbintik seragam.
+- Dermaga dan perahu di bawah desa awal.
+- Tanaman baru: tomat, jagung, kubis, labu; objek orangan sawah.
+- Kategori Besar: pagoda, aula kuil, lumbung, kincir.
+- Bebek, kupu-kupu, burung, efek memantul saat memasang; pohon dan tanaman diperbesar.
+
 ## 1.1.0
 - Inti permainan: tanam, panen, gudang, jual, pesanan warga.
 - Koin, level, objek terbuka bertahap, dan misi.

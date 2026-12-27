@@ -127,21 +127,19 @@ private fun paintGround(x: Double, y: Double, coast: Double, sand: Double, pond:
     if (c <= -3) return grain(sea(x, y, -c), ix, iy)
     val tone = noise(x / 90, y / 70) * 0.6 + noise(x / 23, y / 19) * 0.28 + noise(x / 6, y / 5) * 0.12
     var grass = mix(GRASS_A, GRASS_B, (tone - 0.35) * 3)
-    grass = mix(grass, GRASS_C, (noise(x / 45 + 9, y / 35) - 0.6) * 3)
+    grass = mix(grass, GRASS_C, (noise(x / 45 + 9, y / 35) - 0.62) * 1.8)
     grass = mix(grass, GRASS_D, (noise(x / 3, y / 4) - 0.72) * 1.6)
     val beachColor = mix(mix(WET, SAND_A, (c - 3) / 12), SAND_B, (tone - 0.45) * 3)
-    var out = mix(beachColor, grass, (c - sand + 7) / 14)
-    val p = pond + (noise(x / 11, y / 11) - 0.5) * 6
-    if (p > -12) {
-        out = mix(out, SAND_A, (p + 12) / 5)
-        out = mix(out, mix(SHALLOW, MIDSEA, p / 60), (p + 4) / 4)
-    }
+    var out = mix(beachColor, grass, (c - sand + 12) / 24)
+    // kolam dan saluran menjadi satu badan air supaya sambungannya menyatu
     val a = ta(x, y)
     val b = tb(x, y)
-    val e = CHANNELS.maxOf { -it.far(a, b) }
-    if (e > -0.45) {
-        out = mix(out, SAND_A, (e + 0.45) * 4)
-        out = mix(out, mix(SHALLOW, MIDSEA, e - 0.1), (e + 0.05) * 6)
+    val canal = CHANNELS.maxOf { -it.far(a, b) } * 14 + (noise(x / 14, y / 14) - 0.5) * 5
+    val lake = pond + (noise(x / 11, y / 11) - 0.5) * 6
+    val wet = max(lake, canal) + max(0.0, 14 - abs(lake - canal)) * 0.5
+    if (wet > -18) {
+        out = mix(out, SAND_A, (wet + 18) / 12)
+        out = mix(out, mix(SHALLOW, MIDSEA, wet / 55), (wet + 3) / 7)
     }
     if (c < 3) out = mix(sea(x, y, 0.0), out, (c + 3) / 6)
     return grain(out, ix, iy)
@@ -196,12 +194,14 @@ fun makeChunk(cx: Int, cy: Int): Chunk {
     val petals = intArrayOf(rgb(0xfffaf0), rgb(0xf6b4c0), rgb(0xf7d774))
     for (y in 8 until CHUNK - 4 step 11) for (x in 4 until CHUNK - 8 step 13) {
         val k = hash(ox + x, oy + y)
-        val px = x + (hash(oy + y, ox + x) * 6).toInt()
+        val px = x + (hash(oy + y, ox + x) * 9).toInt()
         val a = ta(ox + px.toDouble(), oy + y.toDouble())
         val b = tb(ox + px.toDouble(), oy + y.toDouble())
-        if (k < 0.6 || at(coast, x, y) < at(sand, x, y) + 18 || at(pond, x, y) > -18 || CHANNELS.any { it.far(a, b) < 0.7 }) continue
+        if (k < 0.82 || at(coast, x, y) < at(sand, x, y) + 18 || at(pond, x, y) > -18 || CHANNELS.any { it.far(a, b) < 0.7 }) continue
         for (i in 0..2) base.rect(px + i * 2, y - 3 + i % 2, if (i == 1) GRASS_D else GRASS_C, 1, 4)
         if (k > 0.97) base.rect(px + 1, y - 5, petals[(k * 1000).toInt() % 3], 3, 3)
     }
     return Chunk(base.bmp(Bitmap.Config.RGB_565), foam.map { it.toFloatArray() }, emptyList())
 }
+
+fun onLand(u: Int, v: Int) = COAST.signed(isoX(u + 0.5, v + 0.5).toDouble(), isoY(u + 0.5, v + 0.5).toDouble()) > 6

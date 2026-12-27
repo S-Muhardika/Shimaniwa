@@ -9,7 +9,11 @@ class Tanaman(val name: String, val seconds: Int, val cost: Int, val price: Int,
 val TANAMAN = listOf(
     Tanaman("Padi", 45, 5, 12, 3, 1, "tanam_padi"),
     Tanaman("Wortel", 150, 12, 32, 7, 2, "tanam_wortel"),
-    Tanaman("Stroberi", 480, 30, 95, 16, 4, "tanam_stroberi")
+    Tanaman("Stroberi", 480, 30, 95, 16, 4, "tanam_stroberi"),
+    Tanaman("Tomat", 90, 8, 20, 5, 2, "tanam_tomat"),
+    Tanaman("Jagung", 300, 20, 55, 11, 3, "tanam_jagung"),
+    Tanaman("Kubis", 220, 16, 42, 9, 3, "tanam_kubis"),
+    Tanaman("Labu", 900, 50, 165, 28, 5, "tanam_labu")
 )
 
 class Pesanan(val crop: Int, val qty: Int) {

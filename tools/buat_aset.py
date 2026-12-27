@@ -14,7 +14,7 @@ def R(a,b):
     for _ in range(ROT): a,b=-b,a
     return a,b
 def P(a,b,z=0):
-    a,b=R(a,b); return (160+(a-b)*64, 240+(a+b)*32-z)
+    a,b=R(a,b); return (CX+(a-b)*64, CY+(a+b)*32-z)
 def seen(a,b): return R(a,b) in ((1,0),(0,1))
 def face(pts,f): return poly([P(*p) for p in pts],f)
 def box(a0,b0,a1,b1,z0,z1,top,left,right):
@@ -26,7 +26,8 @@ def roof(h,z,rise,l,r):
     c=[(-h,h),(h,h),(h,-h),(-h,-h)]
     fs=[((0,1),0,1),((1,0),1,2),((0,-1),2,3),((-1,0),3,0)]
     return ''.join(face([(*c[i],z),(*c[j],z),(0,0,z+rise)],l if R(*n)[0]==0 else r) for n,i,j in sorted(fs,key=lambda f:seen(*f[0])))
-def shadow(rx,ry): return el(172,244,rx,ry,INK,.18)
+CX,CY=160,240
+def shadow(rx,ry): return el(CX+12,CY+4,rx,ry,INK,.18)
 
 def blob(x,y,r,f,rnd):
     p=[(x+math.cos(i/11*TAU)*r*rnd.uniform(.7,1.25), y+math.sin(i/11*TAU)*r*.72*rnd.uniform(.7,1.25)) for i in range(11)]
@@ -304,3 +305,100 @@ for n,x in {'tanam':mix((0,noise(.12,12,30)),(.05,sweep(300,520,.1,14))),
         'panen':mix((0,noise(.1,3,30)),(.04,tone(988,.18,18)),(.11,tone(1318,.22,16))),
         'koin':mix((0,tone(1568,.12,20)),(.08,tone(2093,.35,10))),
         'naik_level':mix(*[(i*.1,tone(f,.5,6,.5)) for i,f in enumerate((523,659,784,1047,1319))])}.items(): save(n,x)
+
+def pagoda(t):
+    s=shadow(170,66)+box(-1.3,-1.3,1.3,1.3,0,20,'#c3c9cf','#9aa3ad','#7d8794')
+    for i in range(5):
+        w=1.05-i*.14; z=20+i*52
+        s+=box(-w*.55,-w*.55,w*.55,w*.55,z,z+34,'#fff6dd','#efe4cc','#cfc0b4')
+        for a in (-w*.55,0,w*.55): s+=ln(*P(a,w*.55,z),*P(a,w*.55,z+34),'#c9433c',7)
+        s+=roof(w,z+30,34,'#5d6f8c','#46557a')
+    x,y=P(0,0,300)
+    s+=ln(x,y+12,x,y-42,'#c9902f',6)
+    for i in range(3): s+=el(x,y-8-i*12,11-i*2,5,'#f2c14e',1,2)
+    return s+el(x,y-44,5+math.sin(TAU*t),5+math.sin(TAU*t),'#ffe28a',1,2)
+def aula(t):
+    s=shadow(200,74)+box(-1.4,-1.3,1.4,1.3,0,26,'#c3c9cf','#9aa3ad','#7d8794')+box(-1.15,-.95,1.15,.95,26,118,'#fff6dd','#efe4cc','#cfc0b4')
+    if seen(0,1):
+        s+=face([(-.3,.95,26),(.3,.95,26),(.3,.95,96),(-.3,.95,96)],'#6f4745')
+        for a in (-1.15,-.6,.6,1.15): s+=ln(*P(a,.95,26),*P(a,.95,118),'#c9433c',11)
+        for i in range(3): s+=box(-.45,1.3+i*.1,.45,1.4+i*.1,0,22-i*8,'#d6dbe0','#aab2bb','#8b95a0')
+    s+=roof(1.6,108,120,'#4f8a78','#3d6f60')
+    x,y=P(0,0,228)
+    s+=el(x,y,12,12,'#f2c14e',1,3)
+    if seen(0,1):
+        for a in (-.85,.85):
+            x,y=P(a,1.2,104); d=math.sin(TAU*t+a)*5
+            s+=ln(x,y,x+d,y+14,INK,2)+el(x+d,y+28,11,15,'#e0574a',1,3)+el(x+d,y+28,5,9,'#ffd98a',.8)
+    return s
+def lumbung(t):
+    s=shadow(130,50)+box(-.85,-.7,.85,.7,0,92,'#d9a46c','#b5764c','#94593a')
+    if seen(0,1):
+        s+=face([(-.35,.7,0),(.35,.7,0),(.35,.7,70),(-.35,.7,70)],'#6f4745')+ln(*P(-.35,.7,0),*P(.35,.7,70),'#efe4cc',5)+ln(*P(.35,.7,0),*P(-.35,.7,70),'#efe4cc',5)
+    s+=roof(1.05,86,76,'#8a5a4a','#6f4340')
+    x,y=P(.6,1.0,0)
+    return s+el(x,y-10,20,15,'#f2c14e',1,3)+el(x+22,y-20,16,12,'#e3a93a',1,3)
+def kincir(t):
+    s=shadow(110,42)+box(-.5,-.5,.5,.5,0,150,'#fff6dd','#efe4cc','#cfc0b4')+face([(-.15,.5,0),(.15,.5,0),(.15,.5,44),(-.15,.5,44)],'#6f4745')+roof(.66,146,62,'#c9584c','#a33f42')
+    x,y=P(0,.62,132)
+    for i in range(4):
+        g=t*TAU/4+i*TAU/4; c,n=math.cos(g),math.sin(g)
+        s+=ln(x,y,x+c*96,y+n*96,'#6f4745',6)+poly([(x+c*30,y+n*30),(x+c*96,y+n*96),(x+c*90-n*26,y+n*90+c*26),(x+c*30-n*22,y+n*30+c*22)],'#f4ead8',2)
+    return s+el(x,y,9,9,'#c9902f',1,3)
+def orangan(t):
+    d=math.sin(TAU*t)*5
+    return (shadow(34,12)+ln(160,242,160,176,'#8a5a4a',8)+ln(128+d,186,192+d,186,'#8a5a4a',7)+poly([(138+d,180),(182+d,180),(172,222),(148,222)],'#5d8fd6')
+            +el(160+d,162,19,18,'#f2dda0',1,3)+poly([(128+d,154),(160+d,128),(192+d,154)],'#c98f42')+el(153+d,162,2.5,3,INK)+el(167+d,162,2.5,3,INK))
+def dermaga(t):
+    s=''
+    for x,y in ((20,50),(64,72),(108,50)): s+=ln(x,y,x,y+20,'#5c3830',8)
+    s+=poly([(1,40),(64,71),(127,40),(127,48),(64,79),(1,48)],'#7d5240',2)+poly([(64,9),(127,40),(64,71),(1,40)],'#c08a62',2)
+    for k in (.2,.4,.6,.8): s+=ln(64-63*k,9+31*k,127-63*k,40+31*k,'#8a5a44',2.5)
+    return s
+def perahu(t):
+    d=math.sin(TAU*t)*3
+    return (el(80,92,66,18,'#2f7f95',.45)+f'<g transform="translate(0 {d:.1f})">'+poly([(14,58),(60,88),(140,66),(146,52),(96,40),(30,44)],'#a0603f')
+            +poly([(30,50),(94,46),(130,55),(62,76)],'#d9a46c',2)+ln(62,58,96,70,'#7d5240',5)+ln(84,54,84,14,'#6f4745',4)+poly([(86,16),(122,44),(86,46)],'#fff6dd',2)+'</g>')
+def bebek(t):
+    d=math.sin(TAU*t)*1.5
+    return (f'<ellipse cx="32" cy="36" rx="{20+d*2:.0f}" ry="7" fill="none" stroke="#c8f4ea" stroke-width="2"/>'+el(30,29+d,15,9,'#fffaf0',1,2)+el(42,19+d,8,8,'#fffaf0',1,2)
+            +poly([(48,19+d),(57,22+d),(48,24+d)],'#f2a33e',1.5)+el(44,17+d,1.5,2,INK))
+def kupu(t):
+    w=9 if t<.5 else 4
+    return el(16-w*.7,14,w,7,'#f2c14e',1,1.5)+el(16+w*.7,14,w,7,'#f6b4c0',1,1.5)+ln(16,9,16,22,INK,2.5)
+def burung(t):
+    w=math.sin(TAU*t)*13
+    return f'<path d="M6 {24-w:.0f} Q20 14 32 26 Q44 14 58 {24-w:.0f}" fill="none" stroke="#4a4058" stroke-width="5" stroke-linecap="round"/>'+el(32,27,7,5,'#4a4058')
+
+CX,CY=240,360
+sheet('pagoda',pagoda,480,480,4,6,[240,360])
+sheet('aula',aula,480,480,4,6,[240,360],4)
+CX,CY=160,240
+sheet('lumbung',lumbung,320,320,1,1,[160,240],4)
+sheet('kincir',kincir,320,320,8,8,[160,240])
+sheet('orangan',orangan,320,320,6,6,[160,240])
+sheet('dermaga',dermaga,128,96,1,1,[64,40])
+sheet('perahu',perahu,160,120,6,5,[80,72])
+sheet('bebek',bebek,64,48,4,5,[32,32])
+sheet('kupu',kupu,32,32,2,8,[16,16])
+sheet('burung',burung,64,48,6,9,[32,24])
+def tani2(n,st):
+    s=''
+    for x,y in [(64,50),(40,63),(64,64),(88,63),(64,78)]:
+        h=(9,20,28)[st]
+        if n=='jagung':
+            s+=ln(x,y,x,y-h-6,'#4f9a4a',4)+el(x-6,y-h*.5,8,3,'#6fbf5f',1,1,-30)+el(x+6,y-h*.7,8,3,'#6fbf5f',1,1,30)
+            if st==2: s+=el(x+3,y-h*.55,4,8,'#f2c14e',1,1.5,15)
+        elif n=='tomat':
+            s+=ln(x,y,x,y-h,'#4d7c45',3)+el(x,y-h*.6,5+st*2,5+st*2,'#5fae55',1,1.5)
+            if st==2: s+=el(x-5,y-h*.4,4,4,'#e0433c',1,1.2)+el(x+5,y-h*.75,4,4,'#e0433c',1,1.2)
+        elif n=='kubis':
+            r=4+st*3.5
+            s+=el(x,y-r*.6,r*1.2,r,'#6fae6a',1,1.5)+el(x,y-r*.8,r*.7,r*.7,'#b7e09a',1,1.2)
+        else:
+            s+=el(x-7,y-4,6+st*2,3+st,'#4f9a4a',1,1.2)
+            if st==1: s+=el(x+3,y-5,4,4,'#c9d96a',1,1.2)
+            if st==2: s+=el(x+2,y-8,10,8,'#ee8b3c',1,1.5)+ln(x+2,y-16,x+4,y-20,'#4d7c45',3)
+    return s
+for n in ('tomat','jagung','kubis','labu'): sheet(f'tanam_{n}',lambda t,n=n:tani2(n,round(t*3)),128,96,3,1,[64,64])
+json.dump(manifest,open(f'{ART}/manifest.json','w'))
