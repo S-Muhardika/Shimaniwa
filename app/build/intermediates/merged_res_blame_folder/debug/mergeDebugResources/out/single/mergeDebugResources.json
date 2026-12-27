@@ -8,44 +8,52 @@
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-mdpi/ic_launcher_round.webp"
     },
     {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_ui_gagal.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/ui_gagal.wav"
+    },
+    {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/mipmap-xxxhdpi_ic_launcher_round.webp.flat",
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-xxxhdpi/ic_launcher_round.webp"
-    },
-    {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_npc_sapa.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/npc_sapa.wav"
-    },
-    {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_burung.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/burung.wav"
-    },
-    {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_pasang_jalan.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/pasang_jalan.wav"
-    },
-    {
-        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/mipmap-anydpi-v26_ic_launcher.xml.flat",
-        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/mipmap-xhdpi_ic_launcher.webp.flat",
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-xhdpi/ic_launcher.webp"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_kucing.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/kucing.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_pasang_bangunan.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/pasang_bangunan.wav"
+    },
+    {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_undo.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/undo.wav"
     },
     {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/mipmap-xxhdpi_ic_launcher.webp.flat",
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-xxhdpi/ic_launcher.webp"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_ui_tap.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/ui_tap.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_ui_tap.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/ui_tap.wav"
+    },
+    {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_burung.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/burung.wav"
+    },
+    {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_ambien_air.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/ambien_air.wav"
     },
     {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/drawable_ic_shimaniwa.xml.flat",
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/drawable/ic_shimaniwa.xml"
+    },
+    {
+        "merged": "com.shimaniwa.game.app-debug-35:/raw_koin.wav.flat",
+        "source": "com.shimaniwa.game.app-main-37:/raw/koin.wav"
     },
     {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/drawable-v24_ic_launcher_foreground.xml.flat",
@@ -64,32 +72,52 @@
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-xhdpi/ic_launcher_round.webp"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_ui_kategori.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/ui_kategori.wav"
+        "merged": "com.shimaniwa.game.app-debug-35:/raw_tanam.wav.flat",
+        "source": "com.shimaniwa.game.app-main-37:/raw/tanam.wav"
     },
     {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/xml_data_extraction_rules.xml.flat",
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/xml/data_extraction_rules.xml"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_ui_gagal.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/ui_gagal.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_pasang_pohon.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/pasang_pohon.wav"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_ambien_air.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/ambien_air.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_npc_sapa.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/npc_sapa.wav"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_pasang_batu.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/pasang_batu.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_reset.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/reset.wav"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_undo.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/undo.wav"
+        "merged": "com.shimaniwa.game.app-debug-35:/raw_panen.wav.flat",
+        "source": "com.shimaniwa.game.app-main-37:/raw/panen.wav"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_pasang_jembatan.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/pasang_jembatan.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_pasang_batu.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/pasang_batu.wav"
+    },
+    {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_mulai.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/mulai.wav"
+    },
+    {
+        "merged": "com.shimaniwa.game.app-debug-35:/raw_naik_level.wav.flat",
+        "source": "com.shimaniwa.game.app-main-37:/raw/naik_level.wav"
+    },
+    {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_pasang_jembatan.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/pasang_jembatan.wav"
+    },
+    {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_pasang_jalan.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/pasang_jalan.wav"
+    },
+    {
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_ui_kategori.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/ui_kategori.wav"
     },
     {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/mipmap-xxxhdpi_ic_launcher.webp.flat",
@@ -104,35 +132,23 @@
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/xml/backup_rules.xml"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_mulai.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/mulai.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_kucing.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/kucing.wav"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_reset.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/reset.wav"
-    },
-    {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_putar.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/putar.wav"
-    },
-    {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_pasang_pohon.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/pasang_pohon.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_putar.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/putar.wav"
     },
     {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/mipmap-mdpi_ic_launcher.webp.flat",
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-mdpi/ic_launcher.webp"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_hapus.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/hapus.wav"
-    },
-    {
         "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/mipmap-hdpi_ic_launcher_round.webp.flat",
         "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/mipmap-hdpi/ic_launcher_round.webp"
     },
     {
-        "merged": "com.shimaniwa.game.app-debug-35:/raw_pasang_bangunan.wav.flat",
-        "source": "com.shimaniwa.game.app-main-37:/raw/pasang_bangunan.wav"
+        "merged": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-debug-35:/raw_hapus.wav.flat",
+        "source": "/data/user/0/com.tom.rv2ide/files/home/.gradle/daemon/9.0.0/com.shimaniwa.game.app-main-37:/raw/hapus.wav"
     }
 ]

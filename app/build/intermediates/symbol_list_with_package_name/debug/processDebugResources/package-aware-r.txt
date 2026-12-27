@@ -4378,9 +4378,12 @@ plurals mtrl_badge_content_description
 raw ambien_air
 raw burung
 raw hapus
+raw koin
 raw kucing
 raw mulai
+raw naik_level
 raw npc_sapa
+raw panen
 raw pasang_bangunan
 raw pasang_batu
 raw pasang_jalan
@@ -4388,6 +4391,7 @@ raw pasang_jembatan
 raw pasang_pohon
 raw putar
 raw reset
+raw tanam
 raw ui_gagal
 raw ui_kategori
 raw ui_tap
