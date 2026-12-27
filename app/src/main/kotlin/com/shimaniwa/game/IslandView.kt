@@ -8,26 +8,26 @@ import android.view.*
 import java.util.concurrent.Executors
 import kotlin.math.*
 
-private class Placed(val type: Int, val u: Int, val v: Int)
+private class Placed(val type: Int, val u: Int, val v: Int, val flip: Boolean = false)
 private class Spot(val p: Placed, val x: Int, val y: Int, val z: Int)
-private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan")
-private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2)
-private val ANCHOR = arrayOf(36 to 72, 48 to 68, 20 to 36, 8 to 22, 20 to 54, 16 to 43, 40 to 57, 11 to 11, 32 to 25)
+private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal")
+private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1)
+private val ANCHOR = arrayOf(36 to 72, 48 to 68, 20 to 36, 8 to 22, 20 to 54, 16 to 43, 40 to 57, 11 to 11, 32 to 25, 16 to 8, 16 to 8, 16 to 8)
 private const val BRIDGE = 8
 
-private fun tile(type: Int, wx: Double, wy: Double): Placed {
+private fun tile(type: Int, wx: Double, wy: Double, flip: Boolean = false): Placed {
     var l = 2
     while (l > 0 && level(wx, wy + l * LIFT) < l) l--
     val gy = wy + l * LIFT
     val half = SIZE[type] / 2.0
-    return Placed(type, ((wx / 16 + gy / 8) / 2 - half).roundToInt(), ((gy / 8 - wx / 16) / 2 - half).roundToInt())
+    return Placed(type, ((wx / 16 + gy / 8) / 2 - half).roundToInt(), ((gy / 8 - wx / 16) / 2 - half).roundToInt(), flip)
 }
 
 private fun spot(p: Placed): Spot {
     val half = SIZE[p.type] / 2.0
     val x = isoX(p.u + half, p.v + half)
     val y = isoY(p.u + half, p.v + half)
-    return Spot(p, x, y - level(x.toDouble(), y.toDouble()) * LIFT, if (p.type == BRIDGE) y - 40 else y)
+    return Spot(p, x, y - level(x.toDouble(), y.toDouble()) * LIFT, if (p.type > BRIDGE) y - 100000 else if (p.type == BRIDGE) y - 40 else y)
 }
 
 private fun tone(from: Double, to: Double, ms: Int): AudioTrack {
@@ -67,7 +67,7 @@ class IslandView(context: Context) : View(context) {
     private val line = Paint().apply { color = 0x66FFFFFF }
     private val path = Path()
     private val art = listOf(List(3) { sakura(it) }, listOf(shrine()), listOf(torii()), listOf(lantern()),
-        List(3) { pine(it) }, List(3) { bamboo(it) }, listOf(house()), listOf(rock()), listOf(bridge()))
+        List(3) { pine(it) }, List(3) { bamboo(it) }, listOf(house()), listOf(rock()), listOf(bridge()), listOf(road(0)), listOf(road(1)), listOf(road(2)))
     private val blades = List(3) { tuft(it) }
     private val shade = cloud()
     private val putSound = tone(300.0, 700.0, 140)
@@ -84,7 +84,7 @@ class IslandView(context: Context) : View(context) {
     private var sound = store.getBoolean("sound", true)
     private var anim = store.getBoolean("anim", true)
     private var grid = store.getBoolean("grid", true)
-    private var placed = load(store.getString("items3", null))
+    private var placed = load(store.getString("items4", null))
     private var spots = placed.map { spot(it) }.sortedBy { it.z }
     private val history = ArrayList<List<Placed>>()
     private val hits = ArrayList<Pair<RectF, () -> Unit>>()
@@ -124,24 +124,32 @@ class IslandView(context: Context) : View(context) {
     private fun load(saved: String?): List<Placed> {
         if (saved != null) return saved.split(";").mapNotNull {
             val n = it.split(",").mapNotNull { part -> part.toIntOrNull() }
-            if (n.size == 3 && n[0] in NAMES.indices) Placed(n[0], n[1], n[2]) else null
+            if (n.size == 4 && n[0] in NAMES.indices) Placed(n[0], n[1], n[2], n[3] == 1) else null
         }
-        fun list(type: Int, s: String) = s.split(" ").map {
-            val (x, y) = it.split(",")
-            tile(type, x.toInt() * S, y.toInt() * S)
+        val out = ArrayList<Placed>()
+        fun add(type: Int, a: Int, b: Int, flip: Boolean = false) = out.add(Placed(type, a + U0, b + V0, flip))
+        fun many(type: Int, s: String) = s.split(" ").forEach {
+            val (a, b) = it.split(",")
+            add(type, a.toInt(), b.toInt())
         }
-        return list(0, "380,98 405,102 432,98 575,95 600,100 845,120 880,124 888,102 675,178 733,170 765,182 773,207 900,230 946,228 1048,222 1124,222 1180,258 1207,242 1256,238 1315,220 1162,298 1245,320 270,333 318,355 362,338 378,358 290,380 322,378 553,343 597,327 634,326 682,335 715,347 576,380 645,393 681,383 550,438 600,440 642,470 890,462 950,440 983,462 835,514 872,520 786,560 1313,428 1270,478 382,494") +
-            list(1, "905,330") + list(2, "786,110 482,452 963,495") +
-            list(4, "150,250 160,270 145,285 170,295 135,232 215,112 235,105 435,80 465,75 490,72 1290,110 1305,122 1280,100 1260,105") +
-            list(5, "180,400 200,408 260,525 285,522 340,545 360,530 385,548 1050,455 1080,462 1105,458 1200,300 1215,305 1295,345 1320,350") +
-            list(6, "700,330 420,385") + list(7, "300,95 930,130 560,330 700,300 1290,420 440,570 665,580") +
-            list(BRIDGE, "985,232 420,302 600,420 800,400")
+        many(0, "-11,-7 -11,0 -11,7 8,-7 8,-3 -6,12 2,12 30,-12 34,-12 -36,10 -32,10")
+        many(1, "15,15")
+        many(2, "26,10 -4,-28")
+        many(4, "-50,30 -50,34 -48,44 -34,-30 -30,-33 48,-30 48,-36")
+        many(5, "30,8 32,8 34,8 -20,30")
+        many(6, "-18,-6 -14,10")
+        many(7, "20,-8 -40,20")
+        add(BRIDGE, -2, -17)
+        add(BRIDGE, -29, 2, true)
+        add(BRIDGE, 23, 2, true)
+        for (a in -10..14) if (a < -2 || a >= 0) add(10, a, -16)
+        return out
     }
 
     private fun commit(next: List<Placed>) {
         placed = next
         spots = next.map { spot(it) }.sortedBy { it.z }
-        store.edit().putString("items3", next.joinToString(";") { "${it.type},${it.u},${it.v}" }).apply()
+        store.edit().putString("items4", next.joinToString(";") { "${it.type},${it.u},${it.v},${if (it.flip) 1 else 0}" }).apply()
     }
 
     private fun change(next: List<Placed>) {
@@ -169,7 +177,7 @@ class IslandView(context: Context) : View(context) {
     private fun tapWorld(sx: Float, sy: Float) {
         val g = ghost
         if (settings) settings = false
-        else if (g != null) ghost = tile(g.type, worldX(sx), worldY(sy))
+        else if (g != null) ghost = tile(g.type, worldX(sx), worldY(sy), g.flip)
         else if (tool == 2) {
             val t = tile(2, worldX(sx), worldY(sy))
             placed.lastOrNull { t.u - it.u in 0 until SIZE[it.type] && t.v - it.v in 0 until SIZE[it.type] }?.let {
@@ -200,7 +208,7 @@ class IslandView(context: Context) : View(context) {
                 if (hypot(e.x - downX, e.y - downY) > ViewConfiguration.get(context).scaledTouchSlop) dragging = true
                 if (dragging) {
                     val g = ghost
-                    if (dragGhost && g != null) ghost = tile(g.type, worldX(e.x), worldY(e.y))
+                    if (dragGhost && g != null) ghost = tile(g.type, worldX(e.x), worldY(e.y), g.flip)
                     else {
                         camX = (camX - (e.x - lastX) / zoom).coerceIn(0f, WORLD_W.toFloat())
                         camY = (camY - (e.y - lastY) / zoom).coerceIn(0f, WORLD_H.toFloat())
@@ -241,10 +249,8 @@ class IslandView(context: Context) : View(context) {
         preview?.let { canvas.drawBitmap(it, null, Rect(0, 0, WORLD_W, WORLD_H), paint) }
 
         val missing = ArrayList<Pair<Int, Int>>()
-        var wanted = 0
-        for (cy in Math.floorDiv(y0, CHUNK) - 1..Math.floorDiv(y1, CHUNK) + 1)
-            for (cx in Math.floorDiv(x0, CHUNK) - 1..Math.floorDiv(x1, CHUNK) + 1) {
-                wanted++
+        for (cy in min(Math.floorDiv(y0, CHUNK), 0)..max(Math.floorDiv(y1, CHUNK), (WORLD_H - 1) / CHUNK))
+            for (cx in min(Math.floorDiv(x0, CHUNK), 0)..max(Math.floorDiv(x1, CHUNK), (WORLD_W - 1) / CHUNK)) {
                 val c = chunks[(cy + 100) * 1000 + cx + 100]
                 if (c == null) {
                     missing.add(cx to cy)
@@ -271,7 +277,6 @@ class IslandView(context: Context) : View(context) {
                 post {
                     chunks[key] = made
                     pending.remove(key)
-                    while (chunks.size > wanted + 16) chunks.remove(chunks.keys.first())
                     invalidate()
                 }
             }
@@ -288,11 +293,17 @@ class IslandView(context: Context) : View(context) {
             canvas.drawLine(x, y + 16, x - 16, y + 8, line)
             canvas.drawLine(x - 16, y + 8, x, y, line)
         }
+        fun sprite(b: Bitmap, s: Spot, p: Paint = paint) {
+            val (ax, ay) = ANCHOR[s.p.type]
+            canvas.save()
+            if (s.p.flip) canvas.scale(-1f, 1f, s.x.toFloat(), s.y.toFloat())
+            draw(b, s.x - ax, s.y - ay, p)
+            canvas.restore()
+        }
         for (s in spots) {
             if (s.x < x0 - 60 || s.x > x1 + 60 || s.y < y0 - 20 || s.y > y1 + 90) continue
-            val (ax, ay) = ANCHOR[s.p.type]
             val frames = art[s.p.type]
-            draw(frames[wind(s.x, s.y) % frames.size], s.x - ax, s.y - ay)
+            sprite(frames[wind(s.x, s.y) % frames.size], s)
             if (anim && s.p.type == 0) for (i in 0 until 4) {
                 val age = (t * 30 + i * 30) % 120
                 val x = (s.x - 20 + age * 0.7 + sin(age / 8 + i) * 6).roundToInt().toFloat()
@@ -311,8 +322,7 @@ class IslandView(context: Context) : View(context) {
             path.close()
             bar.color = if (canPlace(g)) 0x9958D060.toInt() else 0x99E04040.toInt()
             canvas.drawPath(path, bar)
-            val (ax, ay) = ANCHOR[g.type]
-            draw(art[g.type][0], s.x - ax, s.y - ay, faded)
+            sprite(art[g.type][0], s, faded)
         }
         if (anim) for (i in 0 until 14) {
             val x = ((i * 577 + t * 6) % (WORLD_W + 220)).toInt() - 220
@@ -365,14 +375,17 @@ class IslandView(context: Context) : View(context) {
         val g = ghost
         if (g != null) {
             val mid = width / 2f
-            button(canvas, RectF(mid - 125 * dp, 8 * dp, mid - 5 * dp, 48 * dp), 0xEE2E7D46.toInt(), "Pasang") {
+            button(canvas, RectF(mid - 170 * dp, 8 * dp, mid - 60 * dp, 48 * dp), 0xEE2E7D46.toInt(), "Pasang") {
                 if (canPlace(g)) {
                     change(placed + g)
-                    ghost = null
+                    ghost = if (g.type > BRIDGE) Placed(g.type, g.u + if (g.flip) 0 else 1, g.v + if (g.flip) 1 else 0, g.flip) else null
                     play(putSound)
                 } else play(denySound)
             }
-            button(canvas, RectF(mid + 5 * dp, 8 * dp, mid + 125 * dp, 48 * dp), 0xEE8A3030.toInt(), "Batal") { ghost = null }
+            button(canvas, RectF(mid - 55 * dp, 8 * dp, mid + 55 * dp, 48 * dp), 0xEE2D6F8C.toInt(), "Putar") {
+                ghost = Placed(g.type, g.u, g.v, !g.flip)
+            }
+            button(canvas, RectF(mid + 60 * dp, 8 * dp, mid + 170 * dp, 48 * dp), 0xEE8A3030.toInt(), "Batal") { ghost = null }
         }
         if (settings) {
             fun row(i: Int, label: String, action: () -> Unit) = button(

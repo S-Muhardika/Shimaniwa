@@ -7,12 +7,12 @@ Game dekorasi pulau pixel-art bertema pedesaan Jepang untuk Android. Dibuat deng
 |---|---|
 | Menjelajah | Seret layar |
 | Zoom | Cubit (1x sampai 3x) |
-| Pasang | **Objek** > pilih > seret bayangan > **Pasang** |
+| Pasang | **Objek** > pilih > seret bayangan > **Putar** bila perlu > **Pasang** |
 | Hapus | **Hapus** > tap petak objek |
 | Batalkan | **Undo** |
 
 ## Objek
-Sakura, shrine, torii, lentera, pinus, bambu, rumah, batu, jembatan. Jembatan hanya bisa di air; yang lain di darat yang rata.
+Sakura, shrine, torii, lentera, pinus, bambu, rumah, batu, jembatan, setapak, jalan tanah, jalan aspal. Jalan bisa disambung dengan menekan **Pasang** berulang. Jembatan hanya bisa di air; yang lain di darat yang rata.
 
 ## Pengaturan (tombol Atur)
 Suara, animasi, grid, dan reset pulau. Matikan animasi kalau HP terasa berat.

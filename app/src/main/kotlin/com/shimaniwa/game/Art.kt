@@ -227,3 +227,19 @@ fun bridge(): Bitmap {
     }
     return s.bmp()
 }
+
+// 0 = setapak, 1 = jalan tanah, 2 = aspal
+fun road(kind: Int): Bitmap {
+    val s = Px(32, 16)
+    for (y in 0 until 16) {
+        val half = if (y < 8) 2 * (y + 1) else 2 * (16 - y)
+        for (x in 16 - half until 16 + half) {
+            if (kind == 1) s.rect(x, y, SAND[if (hash(x, y) > 0.85) 0 else 1])
+            else if (kind == 2) s.rect(x, y, ROOF[if (hash(x, y) > 0.9) 1 else 0])
+            else if (hypot((x - 11) / 2.0, y - 6.0) < 3 || hypot((x - 21) / 2.0, y - 10.0) < 3)
+                s.rect(x, y, ROOF[if (y == 4 || y == 8) 3 else 2])
+        }
+    }
+    if (kind == 2) for (i in 0..5) s.rect(10 + i * 2, 5 + i, SAND[3], 2, 1)
+    return s.bmp()
+}

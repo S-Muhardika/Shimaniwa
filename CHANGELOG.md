@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+- Peta disusun ulang mengikuti grid: pantai, teras, danau, dan saluran air lurus.
+- Objek baru: setapak, jalan tanah, jalan aspal.
+- Tombol Putar (cermin 2 arah).
+- Potongan peta disimpan di RAM, tidak dirender ulang.
+- Dekorasi lama direset karena petanya berubah.
+
 ## 0.6.0
 - Render dipercepat: pratinjau pulau, potongan terdekat digambar dulu, laut dalam dipakai ulang.
 - Zoom 1x sampai 3x.
