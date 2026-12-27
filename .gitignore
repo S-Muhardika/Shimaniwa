@@ -1,0 +1,16 @@
+# Gradle & build outputs
+.gradle/
+build/
+app/build/
+*/build/
+
+# Kotlin & AndroidIDE caches
+.kotlin/
+.acside/
+.idea/
+*.iml
+local.properties
+
+# OS / Temp
+.DS_Store
+*.log
