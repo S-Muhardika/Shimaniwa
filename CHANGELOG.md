@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.0
+- Splash screen dengan gambar pembuka.
+- Loading screen: seluruh pulau digambar dulu, bisa masuk lebih awal.
+- Pengaturan jadi halaman sendiri dengan ikon dan sakelar.
+- Tombol kembali Android menutup pengaturan atau mode aktif.
+
+## 0.8.0
+- Luas pulau 3x.
+- Jembatan 2 petak panjang, 1 petak lebar, pas dengan jalan.
+- Tombol ikon melayang: tambah, hapus, undo; gear pengaturan di kanan atas; tombol Selesai.
+- Objek dibagi kategori: Alam, Bangunan, Jalan.
+- Dekorasi lama direset.
+
+## 0.7.1
+- Pantai, teras, dan danau kembali alami; saluran air tetap lurus.
+- Dua pantai lebar dengan objek baru Batu Besar.
+- Gambar jembatan diperbaiki.
+- Jalan dipasang dengan menggeser jari; kamera diam (geser kamera pakai dua jari).
+- Dekorasi lama direset.
+
 ## 0.7.0
 - Peta disusun ulang mengikuti grid: pantai, teras, danau, dan saluran air lurus.
 - Objek baru: setapak, jalan tanah, jalan aspal.

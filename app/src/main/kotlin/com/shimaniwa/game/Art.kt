@@ -213,18 +213,23 @@ fun rock(): Bitmap {
 }
 
 fun bridge(): Bitmap {
-    val s = Px(64, 48)
-    for (i in 0 until 44) {
-        val x = 10 + i
-        val y = 9 + (i shr 1)
-        s.rect(x, y, BARK[if (i % 5 == 0) 1 else 3], 1, 13)
-        s.rect(x, y - 3, RED[2], 1, 2)
-        s.rect(x, y + 10, RED[1], 1, 2)
-        if (i % 14 == 0) {
-            s.rect(x, y - 5, RED[3], 2, 6)
-            s.rect(x, y + 9, RED[1], 2, 7)
+    val s = Px(80, 60)
+    fun plot(a: Double, b: Double, up: Int, c: Int, h: Int) {
+        val arch = (4 * (1 - a * a)).roundToInt()
+        s.rect(40 + ((a - b) * 16).roundToInt(), 34 + ((a + b) * 8).roundToInt() - arch - up, c, 1, h)
+    }
+    val length = (-40..40).map { it / 40.0 }
+    fun rail(b: Double) {
+        for (a in length) plot(a, b, 7, RED[2], 2)
+        for (a in listOf(-0.95, 0.0, 0.9)) {
+            plot(a, b, 9, RED[3], 10)
+            plot(a + 0.06, b, 9, RED[1], 10)
         }
     }
+    rail(-0.5)
+    for (a in length) for (k in -10..10) plot(a, k / 20.0, 0, BARK[if ((a * 5 + 10).toInt() % 2 == 0) 3 else 2], 2)
+    for (a in length) plot(a, 0.5, -2, BARK[0], 3)
+    rail(0.5)
     return s.bmp()
 }
 
@@ -241,5 +246,49 @@ fun road(kind: Int): Bitmap {
         }
     }
     if (kind == 2) for (i in 0..5) s.rect(10 + i * 2, 5 + i, SAND[3], 2, 1)
+    return s.bmp()
+}
+
+fun boulder(): Bitmap {
+    val s = Px(64, 48)
+    shadow(s, 36, 37, 27, 9)
+    fun stone(cx: Int, cy: Int, rx: Int, ry: Int) {
+        for (y in -ry..ry) for (x in -rx..rx) {
+            val d = x.toDouble() * x / (rx * rx) + y.toDouble() * y / (ry * ry) + noise((cx + x) / 5.0, (cy + y) / 5.0) * 0.3
+            if (d > 1.1) continue
+            val l = -0.5 * x / rx - 0.8 * y / ry
+            s.rect(cx + x, cy + y, if (d > 0.92) ROOF[0] else if (l > 0.55) WALL[0] else ROOF[if (l > 0.1) 3 else if (l > -0.4) 2 else 1])
+        }
+    }
+    stone(39, 23, 17, 15)
+    stone(19, 30, 13, 11)
+    stone(46, 35, 10, 8)
+    return s.bmp()
+}
+
+// Gambar pembuka: langit fajar, laut, dan pulau kecil
+fun splashArt(): Bitmap {
+    val s = Px(320, 180)
+    for (y in 0 until 180) for (x in 0 until 320) {
+        val t = y / 105.0 + (bayer(x, y) - 0.5) * 0.18
+        var c = if (y >= 105) WATER[if (noise(x / 9.0, y / 2.0) > 0.75) 3 else if (y < 130) 2 else 1]
+        else if (t < 0.3) ROOF[2] else if (t < 0.55) PINK[1] else if (t < 0.75) PINK[2] else if (t < 0.9) PINK[3] else SAND[3]
+        if (y < 105 && hypot(x - 242.0, y - 84.0) < 17) c = SAND[3]
+        fun oval(cy: Int, rx: Int, ry: Int) = hypot((x - 160.0) / rx, (y - cy.toDouble()) / ry) < 1
+        if (oval(142, 104, 20)) c = SAND[2]
+        if (oval(137, 90, 17)) c = EARTH[1]
+        if (oval(128, 90, 17)) c = GRASS[if (noise(x / 14.0, y / 7.0) > 0.55) 3 else 2]
+        s.rect(x, y, c)
+    }
+    fun blit(b: Bitmap, ox: Int, oy: Int) {
+        for (y in 0 until b.height) for (x in 0 until b.width) {
+            val c = b.getPixel(x, y)
+            if (c ushr 24 == 255) s.rect(ox + x, oy + y, c)
+        }
+    }
+    blit(pine(1), 204, 74)
+    blit(sakura(1), 80, 60)
+    blit(torii(), 156, 96)
+    blit(lantern(), 196, 112)
     return s.bmp()
 }
