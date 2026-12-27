@@ -10,19 +10,19 @@ import kotlin.math.*
 
 private class Placed(val type: Int, val u: Int, val v: Int, val dir: Int = 0)
 private class Spot(val p: Placed, val x: Int, val y: Int, val z: Int)
-private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal", "Batu Besar", "Bangku", "Sumur", "Kios", "Bunga", "Maple", "Ladang", "Pagoda", "Aula Kuil", "Lumbung", "Kincir", "Orangan")
-private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 2, 1, 3, 3, 2, 2, 1)
+private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal", "Batu Besar", "Bangku", "Sumur", "Kios", "Bunga", "Maple", "Ladang", "Pagoda", "Aula Kuil", "Lumbung", "Kincir", "Orangan", "Kandang Ayam", "Kandang Sapi", "Penggilingan", "Toko Roti", "Pabrik Susu")
+private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 2, 1, 3, 3, 2, 2, 1, 2, 2, 2, 2, 2)
 private const val LADANG = 18
 private fun flat(type: Int) = type in ROADS || type == LADANG
 // harga dan level buka, urut sesuai NAMES
-private val COST = intArrayOf(20, 300, 80, 30, 20, 20, 150, 10, 60, 3, 4, 6, 25, 35, 60, 180, 10, 25, 15, 900, 700, 250, 300, 40)
-private val UNLOCK = intArrayOf(1, 4, 3, 2, 1, 1, 1, 1, 2, 1, 2, 4, 1, 2, 2, 2, 1, 3, 1, 5, 4, 2, 3, 1)
+private val COST = intArrayOf(20, 300, 80, 30, 20, 20, 150, 10, 60, 3, 4, 6, 25, 35, 60, 180, 10, 25, 15, 900, 700, 250, 300, 40, 120, 400, 200, 500, 800)
+private val UNLOCK = intArrayOf(1, 4, 3, 2, 1, 1, 1, 1, 2, 1, 2, 4, 1, 2, 2, 2, 1, 3, 1, 5, 4, 2, 3, 1, 1, 3, 2, 3, 4)
 private val FILES = listOf("sakura", "kuil", "torii", "lentera", "pinus", "bambu", "rumah", "batu", "jembatan", "setapak",
-    "jalan_tanah", "jalan_aspal", "batu_besar", "bangku", "sumur", "kios", "bunga", "maple", "ladang", "pagoda", "aula", "lumbung", "kincir", "orangan")
+    "jalan_tanah", "jalan_aspal", "batu_besar", "bangku", "sumur", "kios", "bunga", "maple", "ladang", "pagoda", "aula", "lumbung", "kincir", "orangan", "kandang_ayam", "kandang_sapi", "penggilingan", "toko_roti", "pabrik_susu")
 private const val BRIDGE = 8
 private val ROADS = 9..11
-private val CATS = listOf(intArrayOf(18, 23), intArrayOf(0, 17, 4, 5, 16, 7, 12), intArrayOf(1, 6, 15, 2, 3, 14, 13), intArrayOf(8, 9, 10, 11), intArrayOf(19, 20, 21, 22))
-private val CAT_NAMES = listOf("Tani", "Alam", "Bangunan", "Jalan", "Besar")
+private val CATS = listOf(intArrayOf(18, 23), intArrayOf(0, 17, 4, 5, 16, 7, 12), intArrayOf(1, 6, 15, 2, 3, 14, 13), intArrayOf(8, 9, 10, 11), intArrayOf(19, 20, 21, 22), intArrayOf(24, 25, 26, 27, 28))
+private val CAT_NAMES = listOf("Tani", "Alam", "Bangunan", "Jalan", "Besar", "Usaha")
 private fun spanU(type: Int, dir: Int) = if (type == BRIDGE) (if (dir % 2 == 1) 1 else 2) else SIZE[type]
 private fun spanV(type: Int, dir: Int) = if (type == BRIDGE) (if (dir % 2 == 1) 2 else 1) else SIZE[type]
 private val Placed.w get() = spanU(type, dir)
@@ -73,6 +73,7 @@ class IslandView(context: Context) : View(context) {
     private val shoreV by lazy { generateSequence(village.v + 1) { it + 1 }.take(60).takeWhile { onLand(dockU, it) }.lastOrNull() ?: village.v }
 
     private var stale = true
+    private var harbor = false
     private var seed = -1
     private var pickSeed: Petak? = null
     private var market = false
@@ -407,6 +408,23 @@ class IslandView(context: Context) : View(context) {
         if (g == null && tool == 0) {
             val p = plot(sx, sy)
             pickSeed = if (p != null && p !in eko.plots) p else null
+            harbor = false
+            for (lift in 0..2) {
+                val at = tile(2, worldX(sx), worldY(sy) + lift * 16)
+                val found = placed.firstOrNull { o -> RESEP.any { it.building == o.type } && at.u - o.u in 0 until o.w && at.v - o.v in 0 until o.h } ?: continue
+                val (text, ok) = eko.use(Petak(found.u, found.v), RESEP.first { it.building == found.type })
+                say(text)
+                play(if (ok) R.raw.panen else R.raw.ui_gagal)
+                market = false
+                return
+            }
+            val near = tile(2, worldX(sx), worldY(sy))
+            if (near.u - dockU in -3..5 && near.v - shoreV in -2..11) {
+                harbor = true
+                market = false
+                play(R.raw.ui_tap)
+                return
+            }
             if (p != null && p in eko.plots) say("Tumbuh ${(eko.progress(p) * 100).toInt()}%")
             market = false
         }
@@ -517,7 +535,8 @@ class IslandView(context: Context) : View(context) {
 
     fun back(): Boolean {
         if (screen == 3) screen = 2
-        else if (screen == 2 && (tool != 0 || ghost != null || market || seed >= 0 || pickSeed != null)) {
+        else if (screen == 2 && (tool != 0 || ghost != null || market || harbor || seed >= 0 || pickSeed != null)) {
+            harbor = false
             tool = 0
             seed = -1
             market = false
@@ -600,7 +619,7 @@ class IslandView(context: Context) : View(context) {
             if (confirmReset) { history.clear(); eko.reset(); commit(load(null)); store.edit().remove("dock").apply(); addDockPath(); play(R.raw.reset) }
             confirmReset = !confirmReset
         }
-        canvas.drawText("Shimaniwa 1.2.0", width / 2f, height - 12 * dp, ui)
+        canvas.drawText("Shimaniwa 1.3.0", width / 2f, height - 12 * dp, ui)
     }
 
     private fun drawWorld(canvas: Canvas, t: Double) {
@@ -641,8 +660,18 @@ class IslandView(context: Context) : View(context) {
             }
         request(missing)
 
-        for (v in shoreV..shoreV + 8) gambar.draw(canvas, "dermaga", isoX(dockU + 0.5, v + 0.5).toFloat(), isoY(dockU + 0.5, v + 0.5).toFloat(), 0.0, 0, paint)
-        gambar.draw(canvas, "perahu", isoX(dockU + 2.6, shoreV + 6.5).toFloat(), isoY(dockU + 2.6, shoreV + 6.5).toFloat(), if (anim) t else 0.0, 0, paint)
+        for (v in shoreV..shoreV + 8) for (u in dockU - 1..dockU + 1)
+            gambar.draw(canvas, "dermaga", isoX(u + 0.5, v + 0.5).toFloat(), isoY(u + 0.5, v + 0.5).toFloat(), 0.0, 0, paint)
+        gambar.draw(canvas, "gudang_pelabuhan", isoX(dockU - 2.5, shoreV - 0.5).toFloat(), isoY(dockU - 2.5, shoreV - 0.5).toFloat(), 0.0, 0, paint)
+        gambar.draw(canvas, "derek", isoX(dockU + 1.0, shoreV + 6.0).toFloat(), isoY(dockU + 1.0, shoreV + 6.0).toFloat(), if (anim) t else 0.0, 0, paint)
+        val clock = System.currentTimeMillis()
+        val away = when {
+            clock - eko.shipLeft < 6000 -> (clock - eko.shipLeft) / 500.0
+            clock < eko.shipArrive -> -1.0
+            clock < eko.shipArrive + 6000 -> (eko.shipArrive + 6000 - clock) / 500.0
+            else -> 0.0
+        }
+        if (away >= 0) gambar.draw(canvas, "kapal", isoX(dockU + 3.5, shoreV + 6.0 + away).toFloat(), isoY(dockU + 3.5, shoreV + 6.0 + away).toFloat(), if (anim) t else 0.0, 0, paint)
         val g = ghost
         if (g != null && grid) for (u in g.u - 3..g.u + g.w + 2) for (v in g.v - 3..g.v + g.h + 2) {
             if (!fits(u, v, 1, 1, g.type == BRIDGE)) continue
@@ -678,6 +707,21 @@ class IslandView(context: Context) : View(context) {
             canvas.scale(size * (1 - pop / 2), size * (1 + pop), s.x.toFloat(), s.y.toFloat())
             sprite(s)
             canvas.restore()
+            RESEP.firstOrNull { it.building == s.p.type }?.let { r ->
+                val progress = eko.jobProgress(Petak(s.p.u, s.p.v), r)
+                val x = s.x.toFloat()
+                val y = s.y - 50f
+                if (progress != null && progress < 1f) {
+                    bar.color = 0xCC122F2A.toInt()
+                    canvas.drawRect(x - 14, y, x + 14, y + 5, bar)
+                    bar.color = 0xFF8CC05F.toInt()
+                    canvas.drawRect(x - 13, y + 1, x - 13 + 26 * progress, y + 4, bar)
+                } else {
+                    bar.color = if (progress != null) 0xFFF2C14E.toInt() else 0xCC122F2A.toInt()
+                    canvas.drawCircle(x, y + if (progress != null) sin(t * 5).toFloat() * 2 else 0f, 9f, bar)
+                    canvas.drawText(if (progress != null) "!" else "+", x, y + 4, Paint(ui).apply { textSize = 11f })
+                }
+            }
             if (s.p.type == LADANG) {
                 val key = Petak(s.p.u, s.p.v)
                 val crop = eko.plots[key]?.first
@@ -903,6 +947,7 @@ class IslandView(context: Context) : View(context) {
     private fun drawGame(canvas: Canvas) {
         eko.population = desa.warga.size
         eko.houses = placed.count { it.type == 6 }
+        eko.built = placed.map { it.type }.toSet()
         eko.check()?.let {
             say(it)
             play(R.raw.koin)
@@ -959,12 +1004,32 @@ class IslandView(context: Context) : View(context) {
                 }
             }
         }
+        if (harbor) {
+            val panel = RectF(width / 2f - 180 * dp, 92 * dp, width / 2f + 180 * dp, 272 * dp)
+            hits.add(panel to {})
+            box(panel, 0xF21F4A42.toInt())
+            canvas.drawText("Pelabuhan: pesanan kapal", width / 2f, 116 * dp, ui)
+            if (!eko.shipDocked) canvas.drawText("Kapal sedang berlayar, tunggu sebentar", width / 2f, 180 * dp, ui)
+            else {
+                eko.cargo.forEachIndexed { i, o ->
+                    canvas.drawText("${BARANG[o.crop].name}  ${eko.stock[o.crop]}/${o.qty}", width / 2f, (142 + i * 22) * dp, ui)
+                }
+                val ready = eko.cargoReady
+                button(canvas, RectF(width / 2f - 120 * dp, 214 * dp, width / 2f + 120 * dp, 256 * dp), if (ready) 0xFF2E7D46.toInt() else 0x44FFFFFF, "Muat kapal  +${eko.cargoReward}") {
+                    if (eko.sendShip()) {
+                        harbor = false
+                        play(R.raw.koin)
+                    } else play(R.raw.ui_gagal)
+                }
+            }
+            return
+        }
         if (!market) return
         val card = RectF(width / 2f - 180 * dp, 56 * dp, width / 2f + 180 * dp, 312 * dp)
         hits.add(card to {})
         box(card, 0xF21F4A42.toInt())
-        TANAMAN.indices.chunked(4).forEachIndexed { row, list ->
-            canvas.drawText(list.joinToString("   ") { "${TANAMAN[it].name} ${eko.stock[it]}" }, width / 2f, (76 + row * 18) * dp, ui)
+        BARANG.indices.filter { eko.stock[it] > 0 }.chunked(5).take(2).forEachIndexed { row, list ->
+            canvas.drawText(list.joinToString("   ") { "${BARANG[it].name} ${eko.stock[it]}" }, width / 2f, (76 + row * 18) * dp, ui)
         }
         fun action(i: Int, label: String, ready: Boolean, run: () -> Unit) {
             val top = (106 + i * 48) * dp
@@ -978,7 +1043,7 @@ class IslandView(context: Context) : View(context) {
         action(0, "Jual semua  +${eko.stockValue}", eko.stockValue > 0) { eko.sellAll() }
         if (desa.warga.isEmpty()) canvas.drawText("Bangun rumah dan jalan untuk menerima pesanan", width / 2f, 184 * dp, ui)
         else eko.orders.forEachIndexed { i, o ->
-            action(i + 1, "Kirim ${o.qty} ${TANAMAN[o.crop].name}  +${o.coins}", eko.stock[o.crop] >= o.qty) { eko.fulfill(i) }
+            action(i + 1, "Kirim ${o.qty} ${BARANG[o.crop].name}  +${o.coins}", eko.stock[o.crop] >= o.qty) { eko.fulfill(i) }
         }
     }
 

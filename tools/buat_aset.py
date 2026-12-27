@@ -402,3 +402,71 @@ def tani2(n,st):
     return s
 for n in ('tomat','jagung','kubis','labu'): sheet(f'tanam_{n}',lambda t,n=n:tani2(n,round(t*3)),128,96,3,1,[64,64])
 json.dump(manifest,open(f'{ART}/manifest.json','w'))
+
+def pagar(h):
+    s=''
+    for p,q in (((-.95,.95),(.95,.95)),((.95,.95),(.95,-.95))):
+        s+=ln(*P(*p,h),*P(*q,h),'#8a5a44',6)
+        for i in range(5):
+            a=p[0]+(q[0]-p[0])*i/4; b=p[1]+(q[1]-p[1])*i/4; s+=ln(*P(a,b,0),*P(a,b,h+8),'#6f4745',7)
+    return s
+def tanah(c): return face([(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],c)
+def kandang_ayam(t):
+    s=tanah('#d9b383')+box(-.85,-.85,.05,-.05,0,52,'#d9a46c','#b5764c','#94593a')+roof_at(-.4,-.45,.6,52,36,'#c9584c','#a33f42')
+    for i,(a,b) in enumerate(((.4,.3),(-.3,.5),(.55,-.35))):
+        x,y=P(a,b,10); d=max(0,math.sin(TAU*t+i*2))*6
+        s+=el(x,y,13,10,'#fffaf0',1,2)+el(x+11,y-9+d,7,7,'#fffaf0',1,2)+poly([(x+17,y-10+d),(x+24,y-7+d),(x+17,y-5+d)],'#f2a33e',1)+el(x+10,y-16+d,4,3,'#e0433c')
+    return s+pagar(22)
+def roof_at(ca,cb,h,z,rise,l,r):
+    top=(ca,cb,z+rise)
+    return face([(ca-h,cb+h,z),(ca+h,cb+h,z),top],l)+face([(ca+h,cb+h,z),(ca+h,cb-h,z),top],r)
+def sapi(a,b,t,i):
+    x,y=P(a,b,28); d=max(0,math.sin(TAU*t+i*3))*8
+    s=''.join(ln(x+k,y+8,x+k,y+28,'#4a4058',8) for k in (-20,-6,8,20))
+    s+=el(x,y,34,21,'#fffaf0',1,3)+el(x-8,y-5,12,9,'#4a4058')+el(x+14,y+6,8,6,'#4a4058')
+    return s+el(x+34,y-10+d,15,13,'#fffaf0',1,3)+el(x+40,y-4+d,9,7,'#f2b8a8',1,2)+el(x+31,y-14+d,2,3,INK)+ln(x+26,y-22+d,x+20,y-30+d,'#c9b08a',4)
+def kandang_sapi(t):
+    return tanah('#c9a06a')+box(-.9,-.9,.9,-.55,0,44,'#d9a46c','#b5764c','#94593a')+sapi(-.3,0,t,0)+sapi(.35,.4,t,1)+pagar(30)
+def penggilingan(t):
+    s=shadow(120,46)+box(-.75,-.7,.75,.7,0,90,'#fff6dd','#efe4cc','#cfc0b4')+roof(.95,86,66,'#c98f42','#a8742f')
+    x,y=P(0,.75,48)
+    for i in range(6):
+        g=t*TAU/6+i*TAU/6; s+=ln(x,y,x+math.cos(g)*48,y+math.sin(g)*48,'#6f4745',8)
+    return s+el(x,y,10,10,'#c3c9cf',1,3)+el(*P(.85,.5,12),18,16,'#f4ead8',1,3)
+def toko_roti(t):
+    s=shadow(120,46)+box(-.8,-.7,.8,.7,0,82,'#fbe3c0','#f6d4a6','#d9b080')+face([(-.6,.7,12),(.2,.7,12),(.2,.7,56),(-.6,.7,56)],'#ffd98a')+face([(.35,.7,0),(.65,.7,0),(.65,.7,54),(.35,.7,54)],'#6f4745')
+    s+=box(.2,-.45,.45,-.2,96,150,'#8b97a8','#a9634c','#854a3a')+roof(1.0,78,60,'#b5613f','#94482f')
+    x,y=P(-.2,.78,68); s+=el(x,y,26,13,'#f2b266',1,3)
+    for i in range(3):
+        k=(t+i/3)%1; x,y=P(.32,-.32,152); s+=el(x+k*20,y-k*48,8+k*10,7+k*8,'#f4f1ee',.85*(1-k))
+    return s
+def pabrik_susu(t):
+    s=shadow(130,48)+box(-.9,-.6,.35,.6,0,86,'#dbe7ee','#c3d5e0','#9fb6c6')+roof_at(-.27,0,.68,86,46,'#4d7f9f','#38637f')
+    x,y=P(.65,.1,0)
+    s+=f'<path d="M{x-30} {y-10}V{y-110}Q{x} {y-134} {x+30} {y-110}V{y-10}Q{x} {y+8} {x-30} {y-10}Z" fill="#f4f7f8" stroke="{INK}" stroke-width="3"/>'
+    return s+el(x,y-70,18,14,'#6fc0d8',1,3)+el(x,y-70,6+math.sin(TAU*t)*2,6,'#fffaf0')
+def dermaga(t):
+    s=poly([(1,40),(64,71),(127,40),(127,58),(64,89),(1,58)],'#7d8794',2)+poly([(64,9),(127,40),(64,71),(1,40)],'#c3c9cf',1.5)
+    return s+ln(32,25,95,56,'#9aa3ad',2)+ln(95,25,32,56,'#9aa3ad',2)
+def gudang_pelabuhan(t):
+    s=shadow(130,48)+box(-.95,-.75,.95,.75,0,92,'#c9584c','#b84a42','#94383a')+face([(-.4,.75,0),(.4,.75,0),(.4,.75,66),(-.4,.75,66)],'#6d8fa8')+roof(1.15,88,62,'#5d6f8c','#46557a')
+    for a,b,z in ((1.2,.5,0),(1.2,.9,0),(1.2,.7,26)): s+=box(a-.18,b-.18,a+.18,b+.18,z,z+26,'#e3b070','#c98f52','#a06e3c')
+    return s
+def derek(t):
+    d=math.sin(TAU*t)*7
+    s=shadow(46,18)+box(-.3,-.3,.3,.3,0,24,'#c3c9cf','#9aa3ad','#7d8794')+ln(160,220,160,70,'#e59a45',16)+ln(160,76,262,100,'#e59a45',12)+ln(160,76,116,96,'#e59a45',12)
+    return s+ln(252,100,252+d,156,INK,3)+poly([(236+d,156),(268+d,156),(268+d,184),(236+d,184)],'#c98f52')+el(110,100,14,14,'#4a4058',1,3)
+def kapal(t):
+    d=math.sin(TAU*t)*4
+    s=el(160,268,140,34,'#2f7f95',.4)+f'<g transform="translate(0 {d:.1f})">'
+    s+=poly([(22,176),(212,280),(300,232),(300,206),(212,252),(22,150)],'#94383a')+poly([(22,150),(212,252),(300,206),(108,104)],'#e8dcc4')
+    for i,c in enumerate(('#e0574a','#f2c14e','#5d8fd6','#8cc05f')):
+        x=92+i*38; y=128+i*20
+        s+=poly([(x,y),(x+30,y+16),(x+30,y-14),(x,y-30)],c)+poly([(x+30,y+16),(x+52,y+4),(x+52,y-26),(x+30,y-14)],c)+poly([(x,y-30),(x+30,y-14),(x+52,y-26),(x+22,y-42)],'#fffaf0',2)
+    s+=poly([(236,222),(284,196),(284,140),(236,166)],'#fffaf0')+poly([(246,180),(274,165),(274,152),(246,167)],'#6fc0d8',2)+ln(264,148,264,108,'#4a4058',10)
+    return s+'</g>'
+CX,CY=160,240
+for f in (kandang_ayam,kandang_sapi,penggilingan,toko_roti,pabrik_susu,derek,kapal): sheet(f.__name__,f,320,320,6,6,[160,240])
+sheet('gudang_pelabuhan',gudang_pelabuhan,320,320,1,1,[160,240])
+sheet('dermaga',dermaga,128,96,1,1,[64,40])
+json.dump(manifest,open(f'{ART}/manifest.json','w'))

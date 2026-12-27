@@ -44,7 +44,7 @@ class Desa {
     fun update(all: List<Objek>) {
         roads = all.filter { it.type in 8..11 }
             .flatMap { o -> (0 until o.w).flatMap { i -> (0 until o.h).map { Petak(o.u + i, o.v + it) } } }.toSet()
-        places = all.filter { it.type == 1 || it.type == 6 || it.type in 13..15 || it.type in 19..22 }
+        places = all.filter { it.type == 1 || it.type == 6 || it.type in 13..15 || it.type in 19..28 }
         doors = places.associate { p -> p.origin to p.edge().filter { it in roads } }
         val homes = places.filter { it.type == 6 || it.type == 1 }
         lonely = homes.filter { doors[it.origin].isNullOrEmpty() }

@@ -47,4 +47,39 @@ Script started on 2026-12-27 20:22:20+07:00 [TERM="xterm-256color" TTY="/dev/pts
 [1;34m[INFO][0m Mengambil perubahan remote...
 From https://github.com/S-Muhardika/Shimaniwa
  * branch            main       -> FETCH_HEAD
-[1;34m[INFO][0m Local branch behind 
+[1;34m[INFO][0m Local branch behind remote, melakukan rebase...
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+[1;31m[GAGAL][0m Rebase gagal. Selesaikan konflik secara manual.
+[?2004h[0;32m.../AndroidIDEProjects/Shimaniwa[0m [0;97m$[0m [K[0;32m.../AndroidIDEProjects/Shimaniwa[0m [0;97m$[0m push
+[?2004l[1;36m=== Universal Git Push ===[0m
+[1;34m[INFO][0m Direktori: /storage/emulated/0/AndroidIDEProjects/Shimaniwa
+[1;34m[INFO][0m Remote origin: https://github.com/S-Muhardika/Shimaniwa.git
+[1;34m[INFO][0m Menambahkan file (git add .)...
+[1;34m[INFO][0m Commit: "Update Shimaniwa 2026-12-28 00:44"...
+[main 7e0b352] Update Shimaniwa 2026-12-28 00:44
+ 24 files changed, 249 insertions(+), 40 deletions(-)
+ create mode 100644 app/src/main/assets/art/aula.png
+ create mode 100644 app/src/main/assets/art/bebek.png
+ create mode 100644 app/src/main/assets/art/burung.png
+ create mode 100644 app/src/main/assets/art/dermaga.png
+ create mode 100644 app/src/main/assets/art/kincir.png
+ create mode 100644 app/src/main/assets/art/kupu.png
+ create mode 100644 app/src/main/assets/art/lumbung.png
+ create mode 100644 app/src/main/assets/art/orangan.png
+ create mode 100644 app/src/main/assets/art/pagoda.png
+ create mode 100644 app/src/main/assets/art/perahu.png
+ create mode 100644 app/src/main/assets/art/tanam_jagung.png
+ create mode 100644 app/src/main/assets/art/tanam_kubis.png
+ create mode 100644 app/src/main/assets/art/tanam_labu.png
+ create mode 100644 app/src/main/assets/art/tanam_tomat.png
+[1;34m[INFO][0m Mengambil perubahan remote...
+From https://github.com/S-Muhardika/Shimaniwa
+ * branch            main       -> FETCH_HEAD
+[1;34m[INFO][0m Local branch behind remote, melakukan rebase...
+Current branch main is up to date.
+[1;34m[INFO][0m Melakukan push ke origin main...
+Enumerating objects: 57, done.
+Counting objects:   1% (1/57)Counting objects:   3% (2/57)Counting objects:   5% (3/57)Counting objects:   7% (4/57)Counting objects:   8% (5/57)Counting objects:  10% (6/57)Counting objects:  12% (7/57)Counting objects:  14% (8/57)Counting objects:  15% (9/57)Counting objects:  17% (10/57)Counting objects:  19% (11/57)Counting objects:  21% (12/57)Counting objects:  22% (13/57)Counting objects:  24% (14/57)Counting objects:  26% (15/57)Counting objects:  28% (16/57)Counting objects:  29% (17/57)Counting objects:  31% (18/57)Counting objects:  33% (19/57)Counting objects:  35% (20/57)Counting objects:  36% (21/57)Counting objects:  38% (22/57)Counting objects:  40% (23/57)Counting objects:  42% (24/57)Counting objects:  43% (25/57)Counting objects:  45% (26/57)Counting objects:  47% (27/57)Counting objects:  49% (28/57)Counting objects:  50% (29/57)Counting objects:  52% (30/57)Counting objects:  54% (31/57)Counting objects:  56% (32/57)Counting objects:  57% (33/57)Counting objects:  59% (34/57)Counting objects:  61% (35/57)Counting objects:  63% (36/57)Counting objects:  64% (37/57)Counting objects:  66% (38/57)Counting objects:  68% (39/57)Counting objects:  70% (40/57)Counting objects:  71% (41/57)Counting objects:  73% (42/57)Counting objects:  75% (43/57)Counting objects:  77% (44/57)Counting objects:  78% (45/57)Counting objects:  80% (46/57)Counting objects:  82% (47/57)Counting objects:  84% (48/57)Counting objects:  85% (49/57)Counting objects:  87% (50/57)Counting objects:  89% (51/57)Counting objects:  91% (52/57)Counting objects:  92% (53/57)Counting objects:  94% (54/57)Counting objects:  96% (55/57)Counting objects:  98% (56/57)Counting objects: 100% (57/57)Counting objects: 100% (57/57), done.
+Delta compression using up to 8 threads
+Compressing objects:   3% (1/31)Compressing objects:   6% (2/31)Compressing objects:   9% (3/31)Compressing objects:  12% (4/31)Compressing objects:  16% (5/31)Compressing objects:  19% (6/31)Compressing objects:  22% (7/31)Compressing objects:  25% (8/31)Compressing objects:  29% (9/31)Compressing objects:  32% (10/31)Compressing objects:  35% (11/31)Compressing obje

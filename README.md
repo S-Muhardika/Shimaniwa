@@ -5,6 +5,10 @@ Game dekorasi pulau pixel-art bertema pedesaan Jepang untuk Android. Dibuat deng
 ## Cara bermain
 Tanam di ladang, panen, lalu jual atau kirim pesanan lewat **Gudang**. Koinnya dipakai membangun. XP dari panen membuka tanaman dan bangunan baru. Ikuti misi di kiri atas.
 
+## Rantai produksi
+Padi > ayam > telur. Padi > penggilingan > tepung. Tepung + telur > roti. Jagung > sapi > susu > keju.
+Tap bangunan usaha untuk mulai produksi atau mengambil hasil. Tap pelabuhan untuk memuat kapal.
+
 ## Kontrol
 | Aksi | Cara |
 |---|---|

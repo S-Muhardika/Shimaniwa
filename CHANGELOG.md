@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+- Ternak: kandang ayam dan sapi.
+- Olahan: penggilingan, toko roti, pabrik susu dengan rantai bahan.
+- Pelabuhan batu dengan gudang, derek, dan kapal dagang pembawa pesanan besar.
+- Misi baru untuk ternak, pabrik, dan kapal.
+
 ## 1.2.0
 - Kolam dan saluran air menyatu dengan tepi lebih halus; rumput tidak lagi berbintik seragam.
 - Dermaga dan perahu di bawah desa awal.
