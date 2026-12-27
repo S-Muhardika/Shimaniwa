@@ -44,7 +44,7 @@ class Px(val w: Int, val h: Int) {
             for (i in max(x, 0) until min(x + rw, w)) d[j * w + i] = c
     }
     fun solid(x: Int, y: Int) = d[y * w + x] != 0
-    fun bmp(): Bitmap = Bitmap.createBitmap(d, w, h, Bitmap.Config.ARGB_8888)
+    fun bmp(config: Bitmap.Config = Bitmap.Config.ARGB_8888): Bitmap = Bitmap.createBitmap(d, w, h, config)
         .also { it.density = Bitmap.DENSITY_NONE }
 }
 
@@ -154,3 +154,76 @@ fun lantern(): Bitmap {
     return s.bmp()
 }
 
+
+fun pine(f: Int): Bitmap {
+    val s = Px(40, 60)
+    shadow(s, 24, 55, 13, 4)
+    s.rect(18, 42, BARK[1], 4, 13)
+    for (tier in 0..3) for (k in 0..13) {
+        val w = k * (8 + tier * 3) / 13
+        val x = 20 + if (tier < 2) f else 0
+        val y = 6 + tier * 10 + k
+        s.rect(x - w, y, GRASS[1], w)
+        s.rect(x, y, GRASS[0], w)
+        if (k % 4 == 0) s.rect(x - w, y, GRASS[2], w / 2)
+    }
+    return s.bmp()
+}
+
+fun bamboo(f: Int): Bitmap {
+    val s = Px(32, 48)
+    shadow(s, 18, 44, 11, 3)
+    intArrayOf(10, 2, 8, 4, 14).forEachIndexed { i, top ->
+        val x = 6 + i * 5
+        for (y in top until 44) s.rect(x + if (y < 24) f else 0, y, GRASS[if ((y + i * 3) % 9 == 0) 4 else 2], 2)
+        s.rect(x + f - 2, top, GRASS[4], 6, 2)
+        s.rect(x + f - 3, top + 5, GRASS[3], 4)
+        s.rect(x + f + 2, top + 10, GRASS[3], 4)
+    }
+    return s.bmp()
+}
+
+fun house(): Bitmap {
+    val s = Px(80, 80)
+    shadow(s, 48, 64, 31, 12)
+    for (i in 0 until 30) {
+        val y = 72 - (i shr 1)
+        s.rect(39 - i, y - 18, WALL[3], 1, 18)
+        s.rect(40 + i, y - 18, WALL[1], 1, 18)
+        if (i in 9..18) s.rect(39 - i, y - 13, SAND[3], 1, 7)
+        if (i in 10..16) s.rect(40 + i, y - 12, BARK[1], 1, 12)
+    }
+    for (k in 0..19) {
+        val w = (36 * (1 - k / 22.0)).roundToInt()
+        val y = 56 - k - (36 - w) / 2
+        for (i in 0 until w) {
+            s.rect(39 - i, y - (i shr 1) - 2, RED[if (k % 4 == 0) 1 else 2], 1, 3)
+            s.rect(40 + i, y - (i shr 1) - 2, RED[if (k % 4 == 0) 0 else 1], 1, 3)
+        }
+    }
+    return s.bmp()
+}
+
+fun rock(): Bitmap {
+    val s = Px(24, 16)
+    shadow(s, 14, 12, 10, 3)
+    for (y in -5..5) for (x in -9..9) if (x * x / 81.0 + y * y / 25.0 < 1)
+        s.rect(11 + x, 8 + y, ROOF[if (x + y * 2 < -5) 3 else if (x + y * 2 < 4) 2 else 1])
+    return s.bmp()
+}
+
+fun bridge(): Bitmap {
+    val s = Px(64, 48)
+    for (i in 0 until 44) {
+        val x = 10 + i
+        val y = 9 + (i shr 1)
+        s.rect(x, y, BARK[if (i % 5 == 0) 1 else 3], 1, 13)
+        s.rect(x, y - 3, RED[2], 1, 2)
+        s.rect(x, y + 10, RED[1], 1, 2)
+        if (i % 14 == 0) {
+            s.rect(x, y - 5, RED[3], 2, 6)
+            s.rect(x, y + 9, RED[1], 2, 7)
+        }
+    }
+    return s.bmp()
+}

@@ -1,19 +1,31 @@
-<<<<<<< HEAD
 # Shimaniwa
-=======
-# Shimaniwa
-Game dekorasi pulau pixel-art bertema pedesaan Jepang (Kotlin, View + Canvas).
 
-## Cara main
-- **Geser**: seret untuk menjelajah, cubit untuk zoom.
-- **Sakura / Shrine / Torii / Lentera**: bayangan muncul di tengah layar, seret, lalu tekan Pasang atau Batal.
-- **Hapus**: tap petak objek. **Undo**: batalkan.
-- Dekorasi tersimpan otomatis.
+Game dekorasi pulau pixel-art bertema pedesaan Jepang untuk Android. Dibuat dengan Kotlin (View + Canvas), semua gambar dibuat lewat kode.
+
+## Kontrol
+| Aksi | Cara |
+|---|---|
+| Menjelajah | Seret layar |
+| Zoom | Cubit (1x sampai 3x) |
+| Pasang | **Objek** > pilih > seret bayangan > **Pasang** |
+| Hapus | **Hapus** > tap petak objek |
+| Batalkan | **Undo** |
+
+## Objek
+Sakura, shrine, torii, lentera, pinus, bambu, rumah, batu, jembatan. Jembatan hanya bisa di air; yang lain di darat yang rata.
+
+## Pengaturan (tombol Atur)
+Suara, animasi, grid, dan reset pulau. Matikan animasi kalau HP terasa berat.
 
 ## Build
-Buka folder ini di Android Code Studio, lalu build. Package: `com.shimaniwa.game`, minSdk 26.
+1. Buka folder ini di Android Code Studio.
+2. Build lalu install. Package `com.shimaniwa.game`, minSdk 26.
 
 ## Struktur
-- `app/src/main/kotlin/com/shimaniwa/game/`: `World.kt` (peta), `IslandView.kt` (tampilan dan input), `Art.kt` (sprite)
-- `app/src/main/res/`: ikon dan teks
->>>>>>> 2e8dbbf (Update Shimaniwa 2026-12-27 00:46)
+Di `app/src/main/kotlin/com/shimaniwa/game/`:
+- `MainActivity.kt`: titik masuk
+- `IslandView.kt`: tampilan, sentuhan, menu
+- `World.kt`: bentuk pulau dan render per potongan
+- `Art.kt`: palet dan sprite
+
+Riwayat versi ada di `CHANGELOG.md`.

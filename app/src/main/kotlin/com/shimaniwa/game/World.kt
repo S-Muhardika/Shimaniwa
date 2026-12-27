@@ -16,10 +16,10 @@ private fun pts(s: String) = s.split(" ").map {
 
 class Shape(s: String) {
     val p = pts(s)
-    private val x0 = p.minOf { it[0] }
-    private val x1 = p.maxOf { it[0] }
-    private val y0 = p.minOf { it[1] }
-    private val y1 = p.maxOf { it[1] }
+    val x0 = p.minOf { it[0] }
+    val x1 = p.maxOf { it[0] }
+    val y0 = p.minOf { it[1] }
+    val y1 = p.maxOf { it[1] }
     fun inside(x: Double, y: Double): Boolean {
         if (x < x0 || x > x1 || y < y0 || y > y1) return false
         var c = false
@@ -88,7 +88,12 @@ private fun water(x: Double, y: Double) =
 fun isoX(u: Double, v: Double) = ((u - v) * 16).roundToInt()
 fun isoY(u: Double, v: Double) = ((u + v) * 8).roundToInt()
 
-fun fits(u: Int, v: Int, n: Int): Boolean {
+fun fits(u: Int, v: Int, n: Int, wet: Boolean = false): Boolean {
+    if (wet) {
+        val x = isoX(u + n / 2.0, v + n / 2.0).toDouble()
+        val y = isoY(u + n / 2.0, v + n / 2.0).toDouble()
+        return water(x, y) < 10 && coast(x, y) > 0
+    }
     var first = -1
     for (i in 0 until n) for (j in 0 until n) {
         val x = isoX(u + i + 0.5, v + j + 0.5).toDouble()
@@ -100,57 +105,92 @@ fun fits(u: Int, v: Int, n: Int): Boolean {
     return true
 }
 
-class Chunk(val base: Bitmap, val foam: List<Bitmap>, val tufts: List<Pair<Int, Int>>)
+class Chunk(val base: Bitmap, val foam: List<FloatArray>, val tufts: List<Pair<Int, Int>>)
 
-fun makeChunk(cx: Int, cy: Int): Chunk {
-    val ox = cx * CHUNK
-    val oy = cy * CHUNK
-    val n = CHUNK / 4 + 2
-    fun grid(f: (Double, Double) -> Double) = DoubleArray(n * n) { f(ox + (it % n) * 4.0, oy + (it / n) * 4.0) }
-    val cg = grid(::coast)
-    val wg = grid(::water)
-    val pg = grid { x, y -> PATHS.minOf { it.dist(x, y, false) } }
-    fun at(g: DoubleArray, x: Int, y: Int): Double {
+private val deepSea by lazy {
+    val s = Px(CHUNK, CHUNK)
+    for (y in 0 until CHUNK) for (x in 0 until CHUNK) s.rect(x, y, WATER[if (noise(x / 9.0, y / 2.0) > 0.8) 1 else 0])
+    s.bmp(Bitmap.Config.RGB_565)
+}
+
+fun overview(): Bitmap {
+    val s = Px(WORLD_W / 8, WORLD_H / 8)
+    for (y in 0 until s.h) for (x in 0 until s.w) {
+        val c = coast(x * 8.0, y * 8.0)
+        s.rect(x, y, if (c < -130) WATER[0] else if (c < -60) WATER[1] else if (c < 0) WATER[2]
+            else if (c < 30) SAND[2] else GRASS[2 + level(x * 8.0, y * 8.0) % 2])
+    }
+    return s.bmp(Bitmap.Config.RGB_565)
+}
+
+private class Field(private val ox: Int, private val oy: Int) {
+    private val n = CHUNK / 4 + 2
+    private fun grid(f: (Double, Double) -> Double) = DoubleArray(n * n) { f(ox + (it % n) * 4.0, oy + (it / n) * 4.0) }
+    private val cg = grid(::coast)
+    private val wg = grid(::water)
+    private val pg = grid { x, y -> PATHS.minOf { it.dist(x, y, false) } }
+    val deep = cg.all { it < -170 }
+    private val rows = CHUNK + 2 * LIFT
+    private val hilly = HILLS.any {
+        it.x1 > ox - 20 && it.x0 < ox + CHUNK + 20 && it.y1 > oy - 20 && it.y0 < oy + rows + 20
+    }
+    private val lv = if (deep || !hilly) null else IntArray(CHUNK / 2 * (rows / 2)) {
+        level(ox + (it % (CHUNK / 2)) * 2.0, oy + (it / (CHUNK / 2)) * 2.0)
+    }
+    val foam = List(2) { ArrayList<Float>() }
+
+    private fun at(g: DoubleArray, x: Int, y: Int): Double {
         val i = y / 4 * n + x / 4
         val fx = x % 4 / 4.0
         val top = g[i] + (g[i + 1] - g[i]) * fx
         val bot = g[i + n] + (g[i + n + 1] - g[i + n]) * fx
         return top + (bot - top) * (y % 4) / 4.0
     }
-    val rows = CHUNK + 2 * LIFT
-    val lv = IntArray(CHUNK * rows) { level((ox + it % CHUNK).toDouble(), (oy + it / CHUNK).toDouble()) }
-    val base = Px(CHUNK, CHUNK)
-    val foam = List(2) { Px(CHUNK, CHUNK) }
-    val tufts = ArrayList<Pair<Int, Int>>()
-    var shore = false
-    for (y in 0 until CHUNK) for (x in 0 until CHUNK) {
+
+    fun color(x: Int, y: Int): Int {
         val wx = ox + x
         val wy = oy + y
-        var h = 2 * LIFT
-        while (h > 0 && lv[(y + h) * CHUNK + x] < (h + LIFT - 1) / LIFT) h--
-        val c = at(cg, x, y) + (noise(wx / 23.0, wy / 17.0) - 0.5) * 18
-        val r = at(wg, x, y) + (noise(wx / 11.0, wy / 11.0) - 0.5) * 5
-        val color = if (h % LIFT != 0) {
-            EARTH[if (h % LIFT > LIFT - 3) 0 else if (noise(wx / 5.0, wy / 2.0) > 0.55) 2 else 1]
-        } else if (h == 0 && c < 0) {
-            val d = -c + (bayer(x, y) - 0.5) * 10
-            if (c > -3) foam[0].rect(x, y, WATER[4])
-            if (c > -9 && c < -6) foam[1].rect(x, y, WATER[4])
-            if (c > -10) shore = true
-            val band = if (d < 24) 3 else if (d < 60) 2 else if (d < 130) 1 else 0
-            WATER[if (noise(wx / 9.0, wy / 2.0) > 0.8) min(band + 1, 3) else band]
-        } else if (h == 0 && c < 30) {
-            SAND[if (c < 4) 1 else if (noise(wx / 7.0, wy / 4.0) > 0.65) 3 else 2]
-        } else if (h == 0 && r < 9) {
-            WATER[if (r < 6) 2 else 4]
-        } else if (at(pg, x, y) < 4) {
-            SAND[if (hash(wx, wy) > 0.8) 1 else 2]
-        } else {
-            if (wx % 9 == 0 && wy % 7 == 0 && hash(wx, wy) > 0.7) tufts.add(wx to wy)
-            val patch = noise(wx / 37.0, wy / 23.0) + (bayer(x, y) - 0.5) * 0.08
-            if (hash(wx shr 1, wy) > 0.992) GRASS[4] else GRASS[if (patch > 0.56) 3 else 2]
+        var h = 0
+        if (lv != null) {
+            h = 2 * LIFT
+            while (h > 0 && lv[(y + h) / 2 * (CHUNK / 2) + x / 2] < (h + LIFT - 1) / LIFT) h--
         }
-        base.rect(x, y, color)
+        if (h % LIFT != 0) return EARTH[if (h % LIFT > LIFT - 3) 0 else if (noise(wx / 5.0, wy / 2.0) > 0.55) 2 else 1]
+        var c = at(cg, x, y)
+        if (c < 60) c += (noise(wx / 23.0, wy / 17.0) - 0.5) * 18
+        if (h == 0 && c < 0) {
+            val px = x + 0.5f
+            val py = y + 0.5f
+            if (c > -3) { foam[0].add(px); foam[0].add(py) }
+            if (c > -9 && c < -6) { foam[1].add(px); foam[1].add(py) }
+            val d = -c + (bayer(x, y) - 0.5) * 10
+            val band = if (d < 24) 3 else if (d < 60) 2 else if (d < 130) 1 else 0
+            return WATER[if (noise(wx / 9.0, wy / 2.0) > 0.8) min(band + 1, 3) else band]
+        }
+        if (h == 0 && c < 30) return SAND[if (c < 4) 1 else if (noise(wx / 7.0, wy / 4.0) > 0.65) 3 else 2]
+        var r = at(wg, x, y)
+        if (r < 20) r += (noise(wx / 11.0, wy / 11.0) - 0.5) * 5
+        if (h == 0 && r < 9) return WATER[if (r < 6) 2 else 4]
+        if (at(pg, x, y) < 4) return SAND[if (hash(wx, wy) > 0.8) 1 else 2]
+        if (hash(wx shr 1, wy) > 0.992) return GRASS[4]
+        return GRASS[if (noise(wx / 37.0, wy / 23.0) + (bayer(x, y) - 0.5) * 0.08 > 0.56) 3 else 2]
     }
-    return Chunk(base.bmp(), if (shore) foam.map { it.bmp() } else emptyList(), tufts)
+}
+
+fun makeChunk(cx: Int, cy: Int): Chunk {
+    val ox = cx * CHUNK
+    val oy = cy * CHUNK
+    val field = Field(ox, oy)
+    if (field.deep) return Chunk(deepSea, emptyList(), emptyList())
+    val base = Px(CHUNK, CHUNK)
+    for (y in 0 until CHUNK) for (x in 0 until CHUNK) base.rect(x, y, field.color(x, y))
+    val tufts = ArrayList<Pair<Int, Int>>()
+    for (y in 6 until CHUNK step 7) for (x in 4 until CHUNK - 4 step 9) {
+        val k = hash(ox + x, oy + y)
+        val c = base.d[y * CHUNK + x]
+        if (k < 0.7 || (c != GRASS[2] && c != GRASS[3])) continue
+        if (k > 0.93) tufts.add(ox + x to oy + y)
+        else for (i in -2..2 step 2) base.rect(x + i, y - 2, GRASS[if (i == 0) 4 else 1], 1, 3)
+    }
+    return Chunk(base.bmp(Bitmap.Config.RGB_565), field.foam.map { it.toFloatArray() }, tufts)
 }

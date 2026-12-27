@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+- Render dipercepat: pratinjau pulau, potongan terdekat digambar dulu, laut dalam dipakai ulang.
+- Zoom 1x sampai 3x.
+- Menu Objek dengan gambar mini; objek baru: pinus, bambu, rumah, batu, jembatan.
+- Pengaturan: suara, animasi, grid, reset pulau.
+
 ## 0.5.0
 - Pulau baru sesuai gambar acuan (teras, sungai, kolam, jalan), jauh lebih besar.
 - Peta dirender per potongan sesuai yang terlihat.
