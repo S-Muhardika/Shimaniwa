@@ -109,7 +109,7 @@ private fun paintGround(x: Double, y: Double, top: Boolean, coast: Double, sand:
     val c = coast + (noise(x / 23, y / 17) - 0.5) * 18
     if (top) {
         if (c < 0) {
-            val d = -c + (bayer(ix, iy) - 0.5) * 10
+            val d = -c
             val band = if (d < 24) 3 else if (d < 60) 2 else if (d < 130) 1 else 0
             return WATER[if (noise(x / 9, y / 2) > 0.8) min(band + 1, 3) else band]
         }
@@ -124,7 +124,7 @@ private fun paintGround(x: Double, y: Double, top: Boolean, coast: Double, sand:
         if (p > -5) return WATER[if (p < 0) 4 else if (noise(x / 9, y / 2) > 0.75) 3 else 2]
     }
     if (hash(ix shr 1, iy) > 0.992) return GRASS[4]
-    return GRASS[if (noise(x / 37, y / 23) + (bayer(ix, iy) - 0.5) * 0.08 > 0.56) 3 else 2]
+    return GRASS[if (noise(x / 37, y / 23) > 0.56) 3 else 2]
 }
 
 class Chunk(val base: Bitmap, val foam: List<FloatArray>, val tufts: List<Pair<Int, Int>>)

@@ -14,7 +14,10 @@ Game dekorasi pulau pixel-art bertema pedesaan Jepang untuk Android. Dibuat deng
 | Keluar mode | **Selesai** |
 
 ## Objek
-Sakura, shrine, torii, lentera, pinus, bambu, rumah, batu, batu besar, jembatan, setapak, jalan tanah, jalan aspal. Untuk jalan: pilih, lalu geser satu jari untuk menggambar (dua jari menggeser kamera), tekan **Selesai** bila sudah. Jembatan hanya bisa di air; yang lain di darat yang rata.
+Sakura, shrine, torii, lentera, pinus, bambu, rumah, batu, batu besar, jembatan, setapak, jalan tanah, jalan aspal, maple, bunga, bangku, sumur, kios. Untuk jalan: pilih, lalu geser satu jari untuk menggambar (dua jari menggeser kamera), tekan **Selesai** bila sudah. Jembatan hanya bisa di air; yang lain di darat yang rata.
+
+## Warga
+Bangun rumah, lalu pasang jalan yang menempel ke rumah. Tiap rumah menghuni 2 warga, kuil 1. Warga berkunjung ke kios, sumur, bangku, atau kuil lewat jalan.
 
 ## Pembuka
 Splash, lalu loading sampai pulau selesai digambar. Tombol segitiga untuk masuk lebih awal.
@@ -34,3 +37,9 @@ Di `app/src/main/kotlin/com/shimaniwa/game/`:
 - `Art.kt`: palet dan sprite
 
 Riwayat versi ada di `CHANGELOG.md`.
+
+## Aset
+- `app/src/main/assets/art/`: sprite sheet PNG mendatar; ukuran frame, jumlah, fps, dan titik jangkar ada di `manifest.json`.
+- `app/src/main/res/raw/`: efek suara WAV.
+- `docs/preview_aset.png`: contoh tampilan.
+- `tools/buat_aset.py`: pembuat semua aset (perlu cairosvg, numpy, Pillow).

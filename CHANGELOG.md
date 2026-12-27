@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.12.0
+- Warga berasal dari rumah (2 orang, plus kucing) dan kuil (1 orang).
+- Hanya berjalan di jalan dan jembatan: keluar rumah, ke tujuan, lalu pulang.
+- Jumlah warga tampil di layar; rumah tanpa jalan diberi tanda seru.
+- Desa awal (setelah reset) sudah punya jalan, rumah, dan kios.
+
+## 0.11.0
+- Aset ilustrasi dipasang: objek beranimasi, efek pasang dan hapus, suara per aktivitas.
+- Putar 4 arah untuk bangunan; NPC berjalan dengan tampak depan dan belakang.
+- Baru: maple, bunga, bangku, sumur, kios, NPC miko dan nelayan.
+- Medan dibuat lebih halus (tanpa dithering).
+
+## 0.10.0
+- Paket aset gaya ilustrasi 2D (bukan pixel): objek beranimasi, jalan, 4 NPC dan kucing, efek pasang/hapus/riak.
+- 17 suara: berbeda untuk tiap aktivitas.
+- Kode game belum diubah; aset belum dipakai.
+
 ## 0.9.0
 - Splash screen dengan gambar pembuka.
 - Loading screen: seluruh pulau digambar dulu, bisa masuk lebih awal.

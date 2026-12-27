@@ -8,49 +8,33 @@ import android.view.*
 import java.util.concurrent.Executors
 import kotlin.math.*
 
-private class Placed(val type: Int, val u: Int, val v: Int, val flip: Boolean = false)
+private class Placed(val type: Int, val u: Int, val v: Int, val dir: Int = 0)
 private class Spot(val p: Placed, val x: Int, val y: Int, val z: Int)
-private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal", "Batu Besar")
-private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2)
-private val ANCHOR = arrayOf(36 to 72, 48 to 68, 20 to 36, 8 to 22, 20 to 54, 16 to 43, 40 to 57, 11 to 11, 40 to 34, 16 to 8, 16 to 8, 16 to 8, 32 to 34)
+private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal", "Batu Besar", "Bangku", "Sumur", "Kios", "Bunga", "Maple")
+private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 2)
+private val FILES = listOf("sakura", "kuil", "torii", "lentera", "pinus", "bambu", "rumah", "batu", "jembatan", "setapak",
+    "jalan_tanah", "jalan_aspal", "batu_besar", "bangku", "sumur", "kios", "bunga", "maple")
 private const val BRIDGE = 8
 private val ROADS = 9..11
-private val CATS = listOf(intArrayOf(0, 4, 5, 7, 12), intArrayOf(1, 6, 2, 3), intArrayOf(8, 9, 10, 11))
+private val CATS = listOf(intArrayOf(0, 17, 4, 5, 16, 7, 12), intArrayOf(1, 6, 15, 2, 3, 14, 13), intArrayOf(8, 9, 10, 11))
 private val CAT_NAMES = listOf("Alam", "Bangunan", "Jalan")
-private fun spanU(type: Int, flip: Boolean) = if (type == BRIDGE) (if (flip) 1 else 2) else SIZE[type]
-private fun spanV(type: Int, flip: Boolean) = if (type == BRIDGE) (if (flip) 2 else 1) else SIZE[type]
-private val Placed.w get() = spanU(type, flip)
-private val Placed.h get() = spanV(type, flip)
+private fun spanU(type: Int, dir: Int) = if (type == BRIDGE) (if (dir % 2 == 1) 1 else 2) else SIZE[type]
+private fun spanV(type: Int, dir: Int) = if (type == BRIDGE) (if (dir % 2 == 1) 2 else 1) else SIZE[type]
+private val Placed.w get() = spanU(type, dir)
+private val Placed.h get() = spanV(type, dir)
 
-private fun tile(type: Int, wx: Double, wy: Double, flip: Boolean = false): Placed {
+private fun tile(type: Int, wx: Double, wy: Double, dir: Int = 0): Placed {
     var l = 2
     while (l > 0 && level(wx, wy + l * LIFT) < l) l--
     val gy = wy + l * LIFT
-    return Placed(type, ((wx / 16 + gy / 8) / 2 - spanU(type, flip) / 2.0).roundToInt(),
-        ((gy / 8 - wx / 16) / 2 - spanV(type, flip) / 2.0).roundToInt(), flip)
+    return Placed(type, ((wx / 16 + gy / 8) / 2 - spanU(type, dir) / 2.0).roundToInt(),
+        ((gy / 8 - wx / 16) / 2 - spanV(type, dir) / 2.0).roundToInt(), dir)
 }
 
 private fun spot(p: Placed): Spot {
     val x = isoX(p.u + p.w / 2.0, p.v + p.h / 2.0)
     val y = isoY(p.u + p.w / 2.0, p.v + p.h / 2.0)
     return Spot(p, x, y - level(x.toDouble(), y.toDouble()) * LIFT, if (p.type in ROADS) y - 100000 else if (p.type == BRIDGE) y - 40 else y)
-}
-
-private fun tone(from: Double, to: Double, ms: Int): AudioTrack {
-    val n = 22050 * ms / 1000
-    var phase = 0.0
-    val data = ShortArray(n) {
-        val k = it.toDouble() / n
-        phase += 2 * PI * (from + (to - from) * k) / 22050
-        (sin(phase) * (1 - k) * 12000).toInt().toShort()
-    }
-    return AudioTrack.Builder()
-        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build())
-        .setAudioFormat(AudioFormat.Builder().setSampleRate(22050)
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-        .setTransferMode(AudioTrack.MODE_STATIC)
-        .setBufferSizeInBytes(n * 2).build()
-        .also { it.write(data, 0, n) }
 }
 
 private fun cloud(): Bitmap {
@@ -64,7 +48,7 @@ private fun cloud(): Bitmap {
 
 class IslandView(context: Context) : View(context) {
     private val dp = resources.displayMetrics.density
-    private val paint = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
+    private val paint = Paint().apply { isAntiAlias = true; isFilterBitmap = true }
     private val faded = Paint(paint).apply { alpha = 170 }
     private val petal = Paint().apply { color = PINK[3] }
     private val surf = Paint().apply { color = WATER[4]; strokeWidth = 1f; strokeCap = Paint.Cap.SQUARE }
@@ -72,14 +56,16 @@ class IslandView(context: Context) : View(context) {
     private val bar = Paint()
     private val line = Paint().apply { color = 0x66FFFFFF }
     private val path = Path()
-    private val art = listOf(List(3) { sakura(it) }, listOf(shrine()), listOf(torii()), listOf(lantern()),
-        List(3) { pine(it) }, List(3) { bamboo(it) }, listOf(house()), listOf(rock()), listOf(bridge()), listOf(road(0)), listOf(road(1)), listOf(road(2)), listOf(boulder()))
-    private val blades = List(3) { tuft(it) }
+    private val gambar = Gambar(context)
+    private val sounds = SoundPool.Builder().setMaxStreams(8)
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build()).build()
+    private val ids = HashMap<Int, Int>()
+    private val desa = Desa()
+    private var stale = true
+    private val effects = ArrayList<Triple<String, Spot, Double>>()
+    private var lastFrame = 0.0
+    private var nextBird = 6.0
     private val shade = cloud()
-    private val putSound = tone(300.0, 700.0, 140)
-    private val eraseSound = tone(500.0, 160.0, 160)
-    private val denySound = tone(150.0, 120.0, 120)
-
     private val chunks = LinkedHashMap<Int, Chunk>(128, 0.75f, true)
     private val pending = HashSet<Int>()
     private val threads = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(2, 6)
@@ -97,7 +83,6 @@ class IslandView(context: Context) : View(context) {
     private var ghost: Placed? = null
     private var tool = 0
     private var screen = 0 // 0 splash, 1 loading, 2 main, 3 pengaturan
-    private val cover = splashArt()
     private val heading = Paint().apply {
         color = -1; textAlign = Paint.Align.CENTER; isAntiAlias = true; isFakeBoldText = true
         setShadowLayer(4 * dp, 0f, 2 * dp, 0xAA2F2038.toInt())
@@ -106,8 +91,8 @@ class IslandView(context: Context) : View(context) {
     private var category = 0
     private val stroke2 = Paint().apply { color = -1; style = Paint.Style.STROKE; strokeWidth = 2.5f * dp; strokeCap = Paint.Cap.ROUND; isAntiAlias = true }
 
-    private var camX = (WORLD_W / 2).toFloat()
-    private var camY = (WORLD_H / 2).toFloat()
+    private var camX = 2700f
+    private var camY = 1980f
     private var zoom = 2f
     private var pinch = 2f
     private var downX = 0f
@@ -128,6 +113,16 @@ class IslandView(context: Context) : View(context) {
     }).apply { isQuickScaleEnabled = false }
 
     init {
+        sounds.setOnLoadCompleteListener { _, id, _ ->
+            if (id == ids[R.raw.ambien_air]) {
+                sounds.play(id, 0.3f, 0.3f, 0, -1, 1f)
+                if (!sound) sounds.autoPause()
+            }
+        }
+        for (r in intArrayOf(R.raw.ambien_air, R.raw.pasang_pohon, R.raw.pasang_bangunan, R.raw.pasang_batu, R.raw.pasang_jalan,
+            R.raw.pasang_jembatan, R.raw.hapus, R.raw.undo, R.raw.putar, R.raw.ui_tap, R.raw.ui_kategori, R.raw.ui_gagal,
+            R.raw.reset, R.raw.mulai, R.raw.npc_sapa, R.raw.kucing, R.raw.burung)) ids[r] = sounds.load(context, r, 1)
+        pool.execute { FILES.forEach { gambar.draw(Canvas(), it, 0f, 0f, 0.0, 0, paint) } }
         pool.execute {
             val made = overview()
             post { preview = made; invalidate() }
@@ -137,7 +132,7 @@ class IslandView(context: Context) : View(context) {
     private fun load(saved: String?): List<Placed> {
         if (saved != null) return saved.split(";").mapNotNull {
             val n = it.split(",").mapNotNull { part -> part.toIntOrNull() }
-            if (n.size == 4 && n[0] in NAMES.indices) Placed(n[0], n[1], n[2], n[3] == 1) else null
+            if (n.size == 4 && n[0] in NAMES.indices) Placed(n[0], n[1], n[2], n[3] % 4) else null
         }
         val out = ArrayList<Placed>()
         fun add(p: Placed) {
@@ -153,9 +148,15 @@ class IslandView(context: Context) : View(context) {
                 add(Placed(type, p.u, p.v + 3))
             }
         }
+        val c = tile(9, 600 * 4.5, 440 * 4.5)
+        for (i in -6..6) add(Placed(10, c.u + i, c.v))
+        add(Placed(6, c.u - 5, c.v - 2))
+        add(Placed(6, c.u + 1, c.v - 2))
+        add(Placed(15, c.u - 2, c.v + 1))
+        for ((i, type) in listOf(13, 14, 15, 17, 16).withIndex()) add(tile(type, WORLD_W / 2 - 200.0 + i * 100, WORLD_H / 2 + 60.0))
         add(Placed(BRIDGE, -4 + U0, -36 + V0))
-        add(Placed(BRIDGE, -55 + U0, 31 + V0, true))
-        add(Placed(BRIDGE, 37 + U0, 31 + V0, true))
+        add(Placed(BRIDGE, -55 + U0, 31 + V0, 1))
+        add(Placed(BRIDGE, 37 + U0, 31 + V0, 1))
         many(1, "905,330")
         many(12, "700,545 815,550 1325,425 1300,478 745,560")
         many(2, "786,110 482,452 963,495")
@@ -168,9 +169,10 @@ class IslandView(context: Context) : View(context) {
     }
 
     private fun commit(next: List<Placed>) {
+        stale = true
         placed = next
         spots = next.map { spot(it) }.sortedBy { it.z }
-        store.edit().putString("items6", next.joinToString(";") { "${it.type},${it.u},${it.v},${if (it.flip) 1 else 0}" }).apply()
+        store.edit().putString("items6", next.joinToString(";") { "${it.type},${it.u},${it.v},${it.dir}" }).apply()
     }
 
     private fun change(next: List<Placed>) {
@@ -178,11 +180,23 @@ class IslandView(context: Context) : View(context) {
         commit(next)
     }
 
-    private fun play(t: AudioTrack) {
-        if (!sound) return
-        t.stop()
-        t.reloadStaticData()
-        t.play()
+    private fun play(r: Int) {
+        if (sound) ids[r]?.let { sounds.play(it, 1f, 1f, 1, 0, 1f) }
+    }
+
+    private fun now() = (SystemClock.uptimeMillis() - start) / 1000.0
+
+    private fun placeSound(type: Int) = when (type) {
+        0, 4, 5, 16, 17 -> R.raw.pasang_pohon
+        7, 12 -> R.raw.pasang_batu
+        BRIDGE -> R.raw.pasang_jembatan
+        in ROADS -> R.raw.pasang_jalan
+        else -> R.raw.pasang_bangunan
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == VISIBLE && sound) sounds.autoResume() else sounds.autoPause()
     }
 
     private fun canPlace(p: Placed) = placed.none {
@@ -196,7 +210,7 @@ class IslandView(context: Context) : View(context) {
     private var painted = false
 
     private fun save() {
-        store.edit().putString("items6", placed.joinToString(";") { "${it.type},${it.u},${it.v},${if (it.flip) 1 else 0}" }).apply()
+        store.edit().putString("items6", placed.joinToString(";") { "${it.type},${it.u},${it.v},${it.dir}" }).apply()
     }
 
     private fun lay(p: Placed) {
@@ -206,9 +220,10 @@ class IslandView(context: Context) : View(context) {
         if (!painted) {
             history.add(placed)
             painted = true
-            play(putSound)
+            play(placeSound(p.type))
         }
         placed = others + p
+        stale = true
         spots = (spots.filterNot { it.p.type in ROADS && it.p.u == p.u && it.p.v == p.v } + spot(p)).sortedBy { it.z }
     }
 
@@ -220,7 +235,7 @@ class IslandView(context: Context) : View(context) {
         while (u != end.u || v != end.v) {
             val alongV = abs(end.v - v) > abs(end.u - u)
             if (alongV) v += (end.v - v).sign else u += (end.u - u).sign
-            lay(Placed(type, u, v, alongV))
+            lay(Placed(type, u, v, if (alongV) 1 else 0))
         }
         stroke = end
         ghost = end
@@ -228,12 +243,21 @@ class IslandView(context: Context) : View(context) {
 
     private fun tapWorld(sx: Float, sy: Float) {
         val g = ghost
-        if (g != null) ghost = tile(g.type, worldX(sx), worldY(sy), g.flip)
+        if (g == null && tool == 0) {
+            val x = worldX(sx)
+            val y = worldY(sy)
+            desa.warga.firstOrNull { !it.inside && hypot(it.x - x, it.y - it.lift - 8 - y) < 18 }?.let {
+                it.greet(now())
+                play(if (it.kind == "kucing") R.raw.kucing else R.raw.npc_sapa)
+            }
+        }
+        if (g != null) ghost = tile(g.type, worldX(sx), worldY(sy), g.dir)
         else if (tool == 2) {
             val t = tile(2, worldX(sx), worldY(sy))
             placed.lastOrNull { t.u - it.u in 0 until it.w && t.v - it.v in 0 until it.h }?.let {
                 change(placed - it)
-                play(eraseSound)
+                play(R.raw.hapus)
+                effects.add(Triple("fx_hapus", spot(it), now()))
             }
         }
     }
@@ -276,7 +300,7 @@ class IslandView(context: Context) : View(context) {
                     if (stroke == null) paintTo(road, downX, downY)
                     paintTo(road, e.x, e.y)
                 } else if (!multi && dragging && dragGhost && g != null) {
-                    ghost = tile(g.type, worldX(e.x), worldY(e.y), g.flip)
+                    ghost = tile(g.type, worldX(e.x), worldY(e.y), g.dir)
                 } else if ((multi && e.pointerCount > 1) || (!multi && dragging)) {
                     camX = (camX - (fx - lastX) / zoom).coerceIn(0f, WORLD_W.toFloat())
                     camY = (camY - (fy - lastY) / zoom).coerceIn(0f, WORLD_H.toFloat())
@@ -333,10 +357,20 @@ class IslandView(context: Context) : View(context) {
 
     private fun drawIntro(canvas: Canvas) {
         hits.clear()
-        val k = max(width / 320f, height / 180f)
-        val x = (width - 320 * k) / 2
-        val y = (height - 180 * k) / 2
-        canvas.drawBitmap(cover, null, RectF(x, y, x + 320 * k, y + 180 * k), paint)
+        canvas.drawColor(0xFFA8DCEB.toInt())
+        bar.color = 0xFF2D8C93.toInt()
+        canvas.drawRect(0f, height * 0.56f, width.toFloat(), height.toFloat(), bar)
+        bar.color = 0xFFE3C185.toInt()
+        canvas.drawOval(RectF(width * 0.22f, height * 0.62f, width * 0.78f, height * 0.88f), bar)
+        bar.color = 0xFF8CC05F.toInt()
+        canvas.drawOval(RectF(width * 0.25f, height * 0.62f, width * 0.75f, height * 0.83f), bar)
+        canvas.save()
+        canvas.translate(width / 2f, height * 0.73f)
+        canvas.scale(1.7f * dp, 1.7f * dp)
+        gambar.draw(canvas, "sakura", -55f, 0f, now(), 0, paint)
+        gambar.draw(canvas, "torii", 0f, 8f, now(), 0, paint)
+        gambar.draw(canvas, "rumah", 55f, 0f, now(), 0, paint)
+        canvas.restore()
         heading.textSize = 46 * dp
         canvas.drawText("Shimaniwa", width / 2f, height * 0.22f, heading)
         if (screen == 0) {
@@ -356,7 +390,7 @@ class IslandView(context: Context) : View(context) {
             bar.color = PINK[3]
             canvas.drawRoundRect(RectF(track.left, track.top, track.left + track.width() * done / total, track.bottom), 7 * dp, 7 * dp, bar)
             canvas.drawText("${done * 100 / total}%", width / 2f, track.top - 6 * dp, ui)
-            if (done == total) screen = 2
+            if (done == total) { screen = 2; play(R.raw.mulai) }
             else if (done >= 40) icon(canvas, 7, width * 0.75f + 34 * dp, track.centerY(), 0xEE2E7D46.toInt()) { screen = 2 }
         }
         postInvalidateOnAnimation()
@@ -385,14 +419,14 @@ class IslandView(context: Context) : View(context) {
             hits.add(r to action)
         }
         fun keep(key: String, value: Boolean) = store.edit().putBoolean(key, value).apply()
-        row(0, 9, "Suara", sound) { sound = !sound; keep("sound", sound) }
+        row(0, 9, "Suara", sound) { sound = !sound; keep("sound", sound); if (sound) sounds.autoResume() else sounds.autoPause() }
         row(1, 10, "Animasi", anim) { anim = !anim; keep("anim", anim) }
         row(2, 11, "Grid", grid) { grid = !grid; keep("grid", grid) }
         row(3, 5, if (confirmReset) "Tap lagi untuk reset" else "Reset pulau", null) {
-            if (confirmReset) change(load(null))
+            if (confirmReset) { change(load(null)); play(R.raw.reset) }
             confirmReset = !confirmReset
         }
-        canvas.drawText("Shimaniwa 0.9.0", width / 2f, height - 12 * dp, ui)
+        canvas.drawText("Shimaniwa 0.12.0", width / 2f, height - 12 * dp, ui)
     }
 
     private fun drawWorld(canvas: Canvas, t: Double) {
@@ -430,7 +464,6 @@ class IslandView(context: Context) : View(context) {
                     canvas.drawPoints(c.foam[if (anim) (t * 2).toInt() % 2 else 0], surf)
                     canvas.restore()
                 }
-                if (zoom >= 1.5f) for ((x, y) in c.tufts) draw(blades[wind(x, y)], x - 3, y - 5)
             }
         request(missing)
 
@@ -445,23 +478,40 @@ class IslandView(context: Context) : View(context) {
             canvas.drawLine(x, y + 16, x - 16, y + 8, line)
             canvas.drawLine(x - 16, y + 8, x, y, line)
         }
-        fun sprite(b: Bitmap, s: Spot, p: Paint = paint) {
-            val (ax, ay) = ANCHOR[s.p.type]
-            canvas.save()
-            if (s.p.flip) canvas.scale(-1f, 1f, s.x.toFloat(), s.y.toFloat())
-            draw(b, s.x - ax, s.y - ay, p)
-            canvas.restore()
+        fun sprite(s: Spot, p: Paint = paint) = gambar.draw(canvas, FILES[s.p.type], s.x.toFloat(), s.y.toFloat(),
+            if (anim) t + (s.x + s.y) * 0.013 else 0.0, s.p.dir, p)
+        val dt = (t - lastFrame).coerceIn(0.0, 0.1)
+        lastFrame = t
+        if (stale) {
+            desa.update(placed.map { Objek(it.type, it.u, it.v, it.w, it.h) })
+            stale = false
         }
+        if (anim) desa.step(t, dt)
+        val walkers = desa.warga.filter { !it.inside }.sortedBy { it.y }
+        var next = 0
+        fun walker(w: Warga) = gambar.draw(canvas, "npc_${w.kind}_${if (w.moving) "jalan" else "diam"}",
+            w.x.toFloat(), (w.y - w.lift).toFloat(), t, if (w.dir <= 1) 0 else 1, paint, w.dir == 1 || w.dir == 2)
         for (s in spots) {
-            if (s.x < x0 - 60 || s.x > x1 + 60 || s.y < y0 - 20 || s.y > y1 + 90) continue
-            val frames = art[s.p.type]
-            sprite(frames[wind(s.x, s.y) % frames.size], s)
-            if (anim && s.p.type == 0) for (i in 0 until 4) {
-                val age = (t * 30 + i * 30) % 120
-                val x = (s.x - 20 + age * 0.7 + sin(age / 8 + i) * 6).roundToInt().toFloat()
-                val y = (s.y - 45 + age * 0.4 + i * 4).roundToInt().toFloat()
-                canvas.drawRect(x, y, x + 2, y + 1, petal)
-            }
+            while (next < walkers.size && walkers[next].y < s.z) walker(walkers[next++])
+            if (s.x < x0 - 80 || s.x > x1 + 80 || s.y < y0 - 40 || s.y > y1 + 100) continue
+            sprite(s)
+        }
+        while (next < walkers.size) walker(walkers[next++])
+        for (o in desa.lonely) {
+            val x = isoX(o.u + o.w / 2.0, o.v + o.h / 2.0).toFloat()
+            val y = isoY(o.u + o.w / 2.0, o.v + o.h / 2.0)
+            val top = (y - level(x.toDouble(), y.toDouble()) * LIFT - 48).toFloat()
+            bar.color = 0xEEE59A45.toInt()
+            canvas.drawCircle(x, top, 7f, bar)
+            bar.color = -1
+            canvas.drawRect(x - 1, top - 4, x + 1, top + 1, bar)
+            canvas.drawRect(x - 1, top + 3, x + 1, top + 5, bar)
+        }
+        effects.removeAll { t - it.third >= 0.5 }
+        for ((name, s, from) in effects) gambar.draw(canvas, name, s.x.toFloat(), s.y.toFloat(), t - from, 0, paint)
+        if (anim && t > nextBird) {
+            play(R.raw.burung)
+            nextBird = t + 10 + Math.random() * 15
         }
         if (g != null) {
             val s = spot(g)
@@ -476,7 +526,7 @@ class IslandView(context: Context) : View(context) {
             path.close()
             bar.color = if (canPlace(g)) 0x9958D060.toInt() else 0x99E04040.toInt()
             canvas.drawPath(path, bar)
-            sprite(art[g.type][0], s, faded)
+            sprite(s, faded)
         }
         if (anim) for (i in 0 until 40) {
             val x = ((i * 577 + t * 6) % (WORLD_W + 220)).toInt() - 220
@@ -538,9 +588,12 @@ class IslandView(context: Context) : View(context) {
     }
 
     private fun thumb(canvas: Canvas, type: Int, cx: Float, top: Float, maxW: Float, maxH: Float) {
-        val b = art[type][0]
-        val k = min(maxW / b.width, maxH / b.height)
-        canvas.drawBitmap(b, null, RectF(cx - b.width * k / 2, top, cx + b.width * k / 2, top + b.height * k), paint)
+        canvas.save()
+        val k = maxH / 80
+        canvas.translate(cx, top + maxH * 0.82f)
+        canvas.scale(k, k)
+        gambar.draw(canvas, FILES[type], 0f, 0f, 0.0, 0, paint)
+        canvas.restore()
     }
 
     private fun drawUi(canvas: Canvas) {
@@ -554,19 +607,20 @@ class IslandView(context: Context) : View(context) {
             hits.add(RectF(0f, panel, width.toFloat(), height.toFloat()) to {})
             CAT_NAMES.forEachIndexed { i, name ->
                 val x = 8 * dp + i * 108 * dp
-                button(canvas, RectF(x, panel + 4 * dp, x + 102 * dp, panel + 32 * dp), if (i == category) GRASS[2] else dark, name) { category = i }
+                button(canvas, RectF(x, panel + 4 * dp, x + 102 * dp, panel + 32 * dp), if (i == category) GRASS[2] else dark, name) { category = i; play(R.raw.ui_kategori) }
             }
             CATS[category].forEachIndexed { i, type ->
                 val x = 8 * dp + i * 86 * dp
                 button(canvas, RectF(x, panel + 36 * dp, x + 80 * dp, height - 4 * dp), if (ghost?.type == type) GRASS[1] else 0x55000000, "") {
                     ghost = tile(type, camX.toDouble(), camY.toDouble())
+                    play(R.raw.ui_tap)
                 }
                 thumb(canvas, type, x + 40 * dp, panel + 39 * dp, 72 * dp, 40 * dp)
                 canvas.drawText(NAMES[type], x + 40 * dp, height - 8 * dp, ui)
             }
         }
         val low = panel - 30 * dp
-        icon(canvas, 2, width - 88 * dp, low, dark) { history.removeLastOrNull()?.let { commit(it); play(eraseSound) } }
+        icon(canvas, 2, width - 88 * dp, low, dark) { history.removeLastOrNull()?.let { commit(it); play(R.raw.undo) } }
         icon(canvas, 1, width - 34 * dp, low, if (tool == 2) 0xEE8A3030.toInt() else dark) {
             tool = 2
             ghost = null
@@ -579,6 +633,10 @@ class IslandView(context: Context) : View(context) {
             screen = 3
             confirmReset = false
         }
+        val pill = RectF(width - 164 * dp, 12 * dp, width - 60 * dp, 48 * dp)
+        bar.color = dark
+        canvas.drawRoundRect(pill, 18 * dp, 18 * dp, bar)
+        canvas.drawText("Warga ${desa.warga.size}", pill.centerX(), pill.centerY() + ui.textSize / 3, ui)
         if (tool != 0) button(canvas, RectF(8 * dp, 8 * dp, 100 * dp, 46 * dp), green, "Selesai") {
             tool = 0
             ghost = null
@@ -590,10 +648,10 @@ class IslandView(context: Context) : View(context) {
                 if (canPlace(g)) {
                     change(placed + g)
                     ghost = null
-                    play(putSound)
-                } else play(denySound)
+                    play(placeSound(g.type)); effects.add(Triple("fx_pasang", spot(g), now()))
+                } else play(R.raw.ui_gagal)
             }
-            icon(canvas, 5, mid, 30 * dp, 0xEE2D6F8C.toInt()) { ghost = Placed(g.type, g.u, g.v, !g.flip) }
+            icon(canvas, 5, mid, 30 * dp, 0xEE2D6F8C.toInt()) { ghost = Placed(g.type, g.u, g.v, (g.dir + 1) % 4); play(R.raw.putar) }
             icon(canvas, 6, mid + 56 * dp, 30 * dp, 0xEE8A3030.toInt()) { ghost = null }
         }
     }
