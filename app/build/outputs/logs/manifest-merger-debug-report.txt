@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:1-20:12
-INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:1-20:12
-INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:1-20:12
-INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:1-20:12
+ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:1-22:12
+INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:1-22:12
+INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:1-22:12
+INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:1-22:12
 MERGED from [logger-runtime.aar] /data/user/0/com.tom.rv2ide/files/home/.gradle/caches/9.0.0/transforms/04653cfac22805018a6a1bf4393274b0/transformed/logger-runtime/AndroidManifest.xml:2:1-21:12
 MERGED from [androidx.databinding:viewbinding:8.13.0] /data/user/0/com.tom.rv2ide/files/home/.gradle/caches/9.0.0/transforms/d6d52c687587b8e35954d2d37864f0b4/transformed/viewbinding-8.13.0/AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.material:material:1.13.0] /data/user/0/com.tom.rv2ide/files/home/.gradle/caches/9.0.0/transforms/a8aad1d12255982d7dcd6965a6b96acf/transformed/material-1.13.0/AndroidManifest.xml:17:1-24:12
@@ -54,8 +54,8 @@ MERGED from [androidx.core:core-viewtree:1.0.0] /data/user/0/com.tom.rv2ide/file
 	xmlns:android
 		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:2:11-69
 application
-ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:4:5-19:19
-INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:4:5-19:19
+ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:4:5-21:19
+INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:4:5-21:19
 MERGED from [logger-runtime.aar] /data/user/0/com.tom.rv2ide/files/home/.gradle/caches/9.0.0/transforms/04653cfac22805018a6a1bf4393274b0/transformed/logger-runtime/AndroidManifest.xml:14:5-19:19
 MERGED from [logger-runtime.aar] /data/user/0/com.tom.rv2ide/files/home/.gradle/caches/9.0.0/transforms/04653cfac22805018a6a1bf4393274b0/transformed/logger-runtime/AndroidManifest.xml:14:5-19:19
 MERGED from [com.google.android.material:material:1.13.0] /data/user/0/com.tom.rv2ide/files/home/.gradle/caches/9.0.0/transforms/a8aad1d12255982d7dcd6965a6b96acf/transformed/material-1.13.0/AndroidManifest.xml:22:5-20
@@ -79,31 +79,35 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /data/user/
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.17.0] /data/user/0/com.tom.rv2ide/files/home/.gradle/caches/9.0.0/transforms/364a2247c064f678d92175a50b54c0f0/transformed/core-1.17.0/AndroidManifest.xml:28:18-86
 	android:label
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:6:9-41
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:8:9-41
+	android:appCategory
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:5:9-35
 	android:icon
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:5:9-46
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:7:9-46
 	android:theme
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:7:9-82
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:9:9-82
+	android:enableOnBackInvokedCallback
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:6:9-52
 activity#com.shimaniwa.game.MainActivity
-ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:9:9-18:20
+ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:11:9-20:20
 	android:screenOrientation
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:12:13-56
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:14:13-56
 	android:exported
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:11:13-36
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:13:13-36
 	android:configChanges
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:13:13-87
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:15:13-87
 	android:name
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:10:13-41
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:12:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:14:13-17:29
+ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:16:13-19:29
 action#android.intent.action.MAIN
-ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:15:17-69
+ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:17:17-69
 	android:name
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:15:25-66
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:17:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:16:17-77
+ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:18:17-77
 	android:name
-		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:16:27-74
+		ADDED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml:18:27-74
 uses-sdk
 INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /storage/emulated/0/AndroidIDEProjects/Shimaniwa/app/src/main/AndroidManifest.xml

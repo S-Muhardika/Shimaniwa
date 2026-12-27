@@ -28,14 +28,24 @@ def roof(h,z,rise,l,r):
     return ''.join(face([(*c[i],z),(*c[j],z),(0,0,z+rise)],l if R(*n)[0]==0 else r) for n,i,j in sorted(fs,key=lambda f:seen(*f[0])))
 def shadow(rx,ry): return el(172,244,rx,ry,INK,.18)
 
-def sakura(t,C=('#e487a3','#f6b4c0','#ffe0dc')):
-    s=shadow(92,34)+f'<path d="M148 244 Q158 200 146 160 L170 158 Q166 200 178 244 Z" fill="#8a5a4a" stroke="{INK}" stroke-width="3"/>'
-    for i,(x,y,r) in enumerate([(108,150,46),(214,148,46),(160,160,42),(128,104,52),(196,100,48),(162,66,46)]):
-        dx=math.sin(TAU*t+i)*(5 if y<120 else 2)
-        s+=el(x+dx,y,r,r*.85,C[0],1,3)+el(x+dx-7,y-9,r*.68,r*.55,C[1])+el(x+dx-14,y-17,r*.3,r*.22,C[2])
+def blob(x,y,r,f,rnd):
+    p=[(x+math.cos(i/11*TAU)*r*rnd.uniform(.7,1.25), y+math.sin(i/11*TAU)*r*.72*rnd.uniform(.7,1.25)) for i in range(11)]
+    mid=lambda a,b:((a[0]+b[0])/2,(a[1]+b[1])/2)
+    d='M%.1f %.1f'%mid(p[-1],p[0])
+    for i in range(11): d+=' Q%.1f %.1f %.1f %.1f'%(*p[i],*mid(p[i],p[(i+1)%11]))
+    return f'<path d="{d}Z" fill="{f}"/>'
+def sakura(t,C=('#c96b8c','#efa0b6','#fbd0da')):
+    rnd=random.Random(3); br='#6e4a43'
+    s=shadow(92,32)+f'<path d="M146 244 Q160 222 152 188 Q146 168 128 146 L140 140 Q154 158 162 170 Q164 140 156 108 L170 106 Q178 140 172 172 Q188 148 212 136 L218 148 Q188 166 176 196 Q170 222 184 244 Z" fill="{br}" stroke="{INK}" stroke-width="3"/>'
+    for x1,y1,x2,y2 in ((134,146,98,128),(162,112,132,80),(166,110,194,74),(212,140,234,122),(150,160,112,162)): s+=ln(x1,y1,x2,y2,br,7)
+    spots=[(92,128,27),(112,164,21),(126,106,30),(130,70,26),(162,54,27),(196,74,29),(174,112,25),(212,112,27),(236,132,22),(204,158,23),(100,100,18),(150,88,22),(148,142,16)]
+    for n,(x,y,r) in enumerate(spots):
+        x+=math.sin(TAU*t+n*.7)*(4 if y<120 else 2)
+        s+=blob(x+3,y+7,r,C[0],rnd)+blob(x,y,r*.9,C[1],rnd)+blob(x-6,y-7,r*.48,C[2],rnd)
+        for i in range(5): s+=el(x+rnd.uniform(-r,r)*1.15,y+rnd.uniform(-r,r)*.8,3.2,2.6,rnd.choice(C+('#fff4f6',)))
     for i in range(7):
         k=(t+i/7)%1
-        s+=el(80+i*27+math.sin(TAU*k)*14,110+k*135,6,3.5,C[1],1-k*.6,0,k*360)
+        s+=el(84+i*25+math.sin(TAU*k)*14,120+k*125,5,3,C[1],1-k*.6,0,k*360)
     return s
 def pinus(t):
     s=shadow(64,24)+box(-.08,-.08,.08,.08,0,60,'#8a5a4a','#77493d','#5c3830')
@@ -132,34 +142,55 @@ roads={'setapak':''.join(el(x,y,16,9,'#aab6c2',1,2) for x,y in [(40,26),(70,40),
        'jalan_tanah':diamond('#d3a873',dots('#a9786a',22,3)),
        'jalan_aspal':diamond('#4a4f63',dots('#656b80',18,2)+ln(40,20,60,30,'#f2dda0',5)+ln(72,36,92,46,'#f2dda0',5))}
 
-def npc(kind,aksi,t,back):
-    robe,hair={'gadis':('#e487a3','#3f2b3a'),'petani':('#5b8a72','#4d3040'),'anak':('#5d8fd6','#2f2038'),'biksu':('#e59a45',None),'miko':('#d9483f','#2f2038'),'nelayan':('#3f6f8f','#4d3040')}[kind]
-    walk=aksi=='jalan'; step=math.sin(TAU*t) if walk else 0
-    bob=-abs(step)*4 if walk else math.sin(TAU*t)*1.5
+def npc(kind,aksi,t,v):
+    side=1 if v in (0,3) else -1; back=v>1; fwd=-1 if back else 1
+    robe,shade,hair={'gadis':('#e8859f','#c9607f','#3f2b3a'),'petani':('#6a9a7e','#4e7a63','#4d3040'),'anak':('#6a9fe0','#4d7fc0','#2f2038'),
+        'biksu':('#eaa24e','#c98232','#d9a98a'),'miko':('#f6f1ea','#d9483f','#2f2038'),'nelayan':('#4d7f9f','#38637f','#4d3040')}[kind]
+    walk=aksi=='jalan'; ph=math.sin(TAU*t) if walk else 0
+    bob=-abs(ph)*3 if walk else math.sin(TAU*t)*1.2
     small=.82 if kind=='anak' else 1
-    s=el(48,116,28,8,INK,.2)+f'<g transform="translate(48 116) scale({small}) translate(-48 -116)">'
-    s+=ln(40,96,40+step*11,113,'#3f3550',9)+ln(56,96,56+(-step)*11,113,'#3f3550',9)+f'<g transform="translate(0 {bob:.1f})">'
-    s+=ln(34,70,24-step*9,90,INK,11)+ln(34,70,24-step*9,90,robe,7)+poly([(34,62),(62,62),(70,100),(26,100)],robe)+ln(31,83,65,83,'#f2dda0',7)
-    s+=ln(62,70,72+step*9,90,INK,11)+ln(62,70,72+step*9,90,robe,7)+el(48,42,25,24,'#f7cfae',1,3)
-    if back:
-        if hair: s+=el(48,40,26,25,hair,1,3)
-        s+=poly([(40,78),(58,78),(54,92),(44,92)],'#f2dda0',2)
-    elif hair: s+=f'<path d="M22 44 Q20 12 48 14 Q78 12 74 46 Q66 26 48 28 Q34 30 22 44Z" fill="{hair}" stroke="{INK}" stroke-width="3"/>'
-    if kind in ('petani','nelayan'): s+=poly([(12,30),(48,4),(84,30)],'#e3c185' if kind=='petani' else '#8b97a8')
-    if kind in ('gadis','miko'): s+=el(68,22,8,8,'#f6b4c0' if kind=='gadis' else '#fffaf0',1,2)
+    s=el(48,117,26,8,INK,.2)+f'<g transform="translate(48 116) scale({small}) translate(-48 -116)">'
+    for hip,p in ((-6,ph),(6,-ph)):
+        x=48+hip+side*p*9; y=111+fwd*p*4-max(0,p*fwd)*2
+        s+=ln(48+hip,92,x,y,'#4a4058',9)+el(x+side*3,y+3,7.5,4.5,INK)
+    s+=f'<g transform="translate(0 {bob:.1f})">'
+    def arm(x,p):
+        ex=x+side*p*10; ey=89+fwd*p*3
+        return ln(x,68,ex,ey,INK,11)+ln(x,68,ex,ey,robe,7)+el(ex,ey+4,4,4,'#f7cfae',1,2)
+    s+=arm(48-side*13,ph)
+    s+=poly([(37,61),(59,61),(66,99),(30,99)],robe)+poly([(48+side*3,63),(48-side*11,63),(48-side*17,97),(48-side*4,97)],shade,0)
+    if kind=='miko': s+=poly([(33,80),(63,80),(66,99),(30,99)],'#d9483f')
+    s+=ln(34,79,62,79,'#f2dda0',8)
+    if back: s+=poly([(38,73),(48,79),(58,73),(56,87),(48,81),(40,87)],'#f2c14e',2)
+    else: s+=ln(48+side*7-9,62,48+side*7,76,INK,2.5)+ln(48+side*7+9,62,48+side*7,76,INK,2.5)
+    if kind in ('petani','nelayan','gadis'): s+=el(48+(14 if v in (1,2) else -14),88,8,9,'#a9754f',1,3)
+    s+=arm(48+side*12,-ph)
+    hx=48+side*2
+    s+=el(hx,41,21,21,'#f7cfae',1,3)
     if not back:
-        for x in (44,62): s+=el(x,46,3,.8 if (not walk and .5<t<.62) else 4,INK)
-        s+=el(38,53,4,2.5,'#e487a3',.6)+el(68,53,4,2.5,'#e487a3',.6)
+        if kind!='biksu': s+=f'<path d="M{hx-side*22} 52 Q{hx-side*28} 14 {hx} 17 Q{hx+side*24} 16 {hx+side*21} 38 Q{hx+side*6} 28 {hx-side*4} 31 Q{hx-side*14} 34 {hx-side*13} 56 Z" fill="{hair}" stroke="{INK}" stroke-width="3"/>'
+        s+=el(hx-side*11,45,4,5,'#f7cfae',1,2)
+        blink=not walk and .5<t<.62
+        for x in (hx+side*2,hx+side*13): s+=el(x,43,2.6,.8 if blink else 3.8,INK)
+        s+=el(hx+side*20,47,3,2.5,'#eebb98')+el(hx+side*2,50,4,2.5,'#ee8f9c',.6)+ln(hx+side*8,53,hx+side*13,52,INK,2)
+    else:
+        s+=el(hx+side*20,45,3,3,'#f7cfae',1,2)+el(hx-side*1,39,22,21,hair,1,3)
+        s+=el(hx+side*16,46,4,5,'#f7cfae',1,2)
+        if kind in ('gadis','miko'): s+=el(hx-side*6,60,8,10,hair,1,3)
+    if kind in ('petani','nelayan'): s+=poly([(hx-34,28),(hx+side*2,4),(hx+34,28),(hx,35)],'#e3c185' if kind=='petani' else '#9aa7b8')
+    if kind in ('gadis','miko'): s+=el(hx-side*15,24,7,7,'#f6b4c0' if kind=='gadis' else '#d9483f',1,2)
     return s+'</g></g>'
-def kucing(aksi,t,back):
-    step=math.sin(TAU*t) if aksi=='jalan' else 0; w=math.sin(TAU*t)*14
-    tail=f'<path d="M{26 if back else 70} 100 Q{0 if back else 96} 96 {(12 if back else 84)+w:.0f} 68" fill="none" stroke="#e59a45" stroke-width="8" stroke-linecap="round"/>'
+def kucing(aksi,t,v):
+    side=1 if v in (0,3) else -1; back=v>1; fwd=-1 if back else 1
+    p=math.sin(TAU*t) if aksi=='jalan' else 0; w=math.sin(TAU*t)*10
+    tail=f'<path d="M{48-side*22} 96 Q{48-side*46} 92 {48-side*34+w:.0f} 66" fill="none" stroke="#e59a45" stroke-width="8" stroke-linecap="round"/>'
     s=el(48,116,28,8,INK,.2)+('' if back else tail)
-    for x,d in ((34,1),(46,-1),(58,1),(68,-1)): s+=ln(x,100,x+step*d*8,114,'#c9772f',7)
-    hx=62 if back else 36
-    s+=el(48,98,24,15,'#e59a45',1,3)+poly([(hx-18,70),(hx-16,48),(hx-2,64)],'#e59a45')+poly([(hx+4,64),(hx+18,48),(hx+18,72)],'#e59a45')+el(hx,78,21,18,'#f2b266',1,3)
-    if back: return s+tail
-    return s+el(29,76,2.5,3.5,INK)+el(44,76,2.5,3.5,INK)+el(36,84,3,2,'#c9433c')
+    for x,d in ((-16,1),(-5,-1),(7,1),(17,-1)): s+=ln(48+x,100,48+x+side*p*d*7,113+fwd*p*d*3,'#c9772f',7)
+    s+=el(48,97,23,15,'#e59a45',1,3)
+    hx=48+side*15; hy=72 if back else 80
+    head=poly([(hx-17,hy-8),(hx-14,hy-30),(hx-2,hy-15)],'#e59a45')+poly([(hx+2,hy-15),(hx+14,hy-30),(hx+17,hy-8)],'#e59a45')+el(hx,hy,19,17,'#f2b266',1,3)
+    if back: return s+head+ln(hx-6,hy-12,hx-3,hy-4,'#c9772f',3)+ln(hx+6,hy-12,hx+3,hy-4,'#c9772f',3)+tail
+    return s+head+el(hx+side*2-6,hy-2,2.4,3.4,INK)+el(hx+side*2+7,hy-2,2.4,3.4,INK)+el(hx+side*5,hy+5,3,2,'#c9433c')
 def fx_pasang(t):
     return ''.join(el(64+math.cos(i*TAU/10)*(14+t*46),80+math.sin(i*TAU/10)*(6+t*22)-t*12,13*(1-t)+3,10*(1-t)+2,'#f4ead8',1-t) for i in range(10))
 def fx_hapus(t):
@@ -188,8 +219,8 @@ for name,body in roads.items():
     sheet(name,lambda t,b=body:f'<g transform="translate(128 0) scale(-1 1)">{b}</g>' if ROT%2 else b,128,64,1,1,[64,32],2)
 for k in ('gadis','petani','anak','biksu','miko','nelayan','kucing'):
     for a,f in (('diam',6),('jalan',10)):
-        fn=lambda t,k=k,a=a:(kucing(a,t,ROT==1) if k=='kucing' else npc(k,a,t,ROT==1))
-        sheet(f'npc_{k}_{a}',fn,96,128,8,f,[48,116],2)
+        fn=lambda t,k=k,a=a:(kucing(a,t,ROT) if k=='kucing' else npc(k,a,t,ROT))
+        sheet(f'npc_{k}_{a}',fn,96,128,8,f,[48,116],4)
 for f in (fx_pasang,fx_hapus,fx_riak): sheet(f.__name__,f,128,128,8,16,[64,80])
 json.dump(manifest,open(f'{ART}/manifest.json','w'))
 
@@ -236,3 +267,40 @@ for i,(name,im) in enumerate(thumbs):
     board.paste(im,(x+(240-im.width)//2,y+10+(220-im.height)//2),im); dr.text((x+10,y+240),name,fill=INK)
 board.save('docs/preview_aset.png')
 print(len(manifest),'sheet',len(S)+1,'suara')
+
+os.makedirs('store',exist_ok=True)
+def scene(w,h,z,x,y):
+    ROT_=0
+    art=(f'<rect width="{w}" height="{h}" fill="#7fd0d8"/>'+el(w*x,h*y+40*z,150*z,56*z,'#f2dda0')+el(w*x,h*y+30*z,132*z,46*z,'#8cc05f')
+         +f'<g transform="translate({w*x-215*z} {h*y-215*z}) scale({z*.95})">{sakura(.2)}</g>'+f'<g transform="translate({w*x-140*z} {h*y-205*z}) scale({z})">{torii(.1)}</g>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{art}</svg>'
+cairosvg.svg2png(bytestring=scene(512,512,1.5,.52,.62).encode(),write_to='store/icon_512.png')
+cairosvg.svg2png(bytestring=scene(1024,500,1.5,.7,.68).replace('</svg>',f'<text x="60" y="270" font-size="86" font-weight="bold" fill="{INK}">Shimaniwa</text></svg>').encode(),write_to='store/feature_1024x500.png')
+
+def ladang(t):
+    f=''.join(ln(1+63*k+4,32-31*k+2,64+63*k-4,63-31*k-2,'#7d5240',5) for k in (.2,.4,.6,.8))
+    return diamond('#b98259',f)
+def tanaman(n,st):
+    s=''
+    for i,(x,y) in enumerate([(64,50),(40,63),(64,64),(88,63),(64,78)]):
+        h=(8,17,24)[st]
+        if n=='padi':
+            c=('#8cc05f','#6fae4a','#d9a93a')[st]
+            for d in (-7,0,7):
+                s+=ln(x,y,x+d,y-h,c,3.5)
+                if st==2: s+=el(x+d,y-h,3.5,6,'#f2c14e',1,1,d*3)
+        elif n=='wortel':
+            for d in (-8,0,8): s+=ln(x,y,x+d,y-h,'#4f9a4a',4)+el(x+d,y-h,4,5,'#6fbf5f')
+            if st==2: s+=el(x,y,6,5,'#ee8b3c',1,2)
+        else:
+            s+=el(x-6,y-h*.4,5+st*2,4+st,'#4f9a4a',1,1.5)+el(x+6,y-h*.4,5+st*2,4+st,'#5fae55',1,1.5)
+            if st==1: s+=el(x,y-h*.6,3,3,'#fffaf0',1,1)
+            if st==2: s+=el(x-3,y-4,4.5,5.5,'#e0433c',1,1.5)+el(x+7,y-9,4,5,'#e0433c',1,1.5)
+    return s
+sheet('ladang',ladang,128,64,1,0,[64,32])
+for n in ('padi','wortel','stroberi'): sheet(f'tanam_{n}',lambda t,n=n:tanaman(n,round(t*3)),128,96,3,1,[64,64])
+json.dump(manifest,open(f'{ART}/manifest.json','w'))
+for n,x in {'tanam':mix((0,noise(.12,12,30)),(.05,sweep(300,520,.1,14))),
+        'panen':mix((0,noise(.1,3,30)),(.04,tone(988,.18,18)),(.11,tone(1318,.22,16))),
+        'koin':mix((0,tone(1568,.12,20)),(.08,tone(2093,.35,10))),
+        'naik_level':mix(*[(i*.1,tone(f,.5,6,.5)) for i,f in enumerate((523,659,784,1047,1319))])}.items(): save(n,x)

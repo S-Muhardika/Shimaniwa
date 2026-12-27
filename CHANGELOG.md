@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0
+- Inti permainan: tanam, panen, gudang, jual, pesanan warga.
+- Koin, level, objek terbuka bertahap, dan misi.
+- Tekan lama untuk memindahkan objek; geser untuk menanam dan memanen; peta meluncur halus.
+- Permainan dimulai baru (simpanan lama tidak dipakai).
+
+## 1.0.0-rc1
+- Tekstur tanah, pasir, dan air baru yang halus.
+- Pulau datar (teras dihapus).
+- Sakura dan maple digambar ulang dengan dahan.
+- Warga dan kucing punya 4 arah pandang.
+- Kartu petunjuk saat pertama main.
+- Siap uji rilis: targetSdk 36, mode layar penuh aman dari notch, ikon dan gambar toko.
+
 ## 0.12.0
 - Warga berasal dari rumah (2 orang, plus kucing) dan kuil (1 orang).
 - Hanya berjalan di jalan dan jembatan: keluar rumah, ke tujuan, lalu pulang.

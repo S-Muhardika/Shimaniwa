@@ -2,6 +2,9 @@
 
 Game dekorasi pulau pixel-art bertema pedesaan Jepang untuk Android. Dibuat dengan Kotlin (View + Canvas), semua gambar dibuat lewat kode.
 
+## Cara bermain
+Tanam di ladang, panen, lalu jual atau kirim pesanan lewat **Gudang**. Koinnya dipakai membangun. XP dari panen membuka tanaman dan bangunan baru. Ikuti misi di kiri atas.
+
 ## Kontrol
 | Aksi | Cara |
 |---|---|

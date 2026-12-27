@@ -10,14 +10,19 @@ import kotlin.math.*
 
 private class Placed(val type: Int, val u: Int, val v: Int, val dir: Int = 0)
 private class Spot(val p: Placed, val x: Int, val y: Int, val z: Int)
-private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal", "Batu Besar", "Bangku", "Sumur", "Kios", "Bunga", "Maple")
-private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 2)
+private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal", "Batu Besar", "Bangku", "Sumur", "Kios", "Bunga", "Maple", "Ladang")
+private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 2, 1)
+private const val LADANG = 18
+private fun flat(type: Int) = type in ROADS || type == LADANG
+// harga dan level buka, urut sesuai NAMES
+private val COST = intArrayOf(20, 300, 80, 30, 20, 20, 150, 10, 60, 3, 4, 6, 25, 35, 60, 180, 10, 25, 15)
+private val UNLOCK = intArrayOf(1, 4, 3, 2, 1, 1, 1, 1, 2, 1, 2, 4, 1, 2, 2, 2, 1, 3, 1)
 private val FILES = listOf("sakura", "kuil", "torii", "lentera", "pinus", "bambu", "rumah", "batu", "jembatan", "setapak",
-    "jalan_tanah", "jalan_aspal", "batu_besar", "bangku", "sumur", "kios", "bunga", "maple")
+    "jalan_tanah", "jalan_aspal", "batu_besar", "bangku", "sumur", "kios", "bunga", "maple", "ladang")
 private const val BRIDGE = 8
 private val ROADS = 9..11
-private val CATS = listOf(intArrayOf(0, 17, 4, 5, 16, 7, 12), intArrayOf(1, 6, 15, 2, 3, 14, 13), intArrayOf(8, 9, 10, 11))
-private val CAT_NAMES = listOf("Alam", "Bangunan", "Jalan")
+private val CATS = listOf(intArrayOf(18), intArrayOf(0, 17, 4, 5, 16, 7, 12), intArrayOf(1, 6, 15, 2, 3, 14, 13), intArrayOf(8, 9, 10, 11))
+private val CAT_NAMES = listOf("Tani", "Alam", "Bangunan", "Jalan")
 private fun spanU(type: Int, dir: Int) = if (type == BRIDGE) (if (dir % 2 == 1) 1 else 2) else SIZE[type]
 private fun spanV(type: Int, dir: Int) = if (type == BRIDGE) (if (dir % 2 == 1) 2 else 1) else SIZE[type]
 private val Placed.w get() = spanU(type, dir)
@@ -34,14 +39,15 @@ private fun tile(type: Int, wx: Double, wy: Double, dir: Int = 0): Placed {
 private fun spot(p: Placed): Spot {
     val x = isoX(p.u + p.w / 2.0, p.v + p.h / 2.0)
     val y = isoY(p.u + p.w / 2.0, p.v + p.h / 2.0)
-    return Spot(p, x, y - level(x.toDouble(), y.toDouble()) * LIFT, if (p.type in ROADS) y - 100000 else if (p.type == BRIDGE) y - 40 else y)
+    return Spot(p, x, y - level(x.toDouble(), y.toDouble()) * LIFT, if (flat(p.type)) y - 100000 else if (p.type == BRIDGE) y - 40 else y)
 }
 
 private fun cloud(): Bitmap {
     val s = Px(220, 110)
     for (y in 0 until 110) for (x in 0 until 220) {
         val d = hypot((x - 110) / 110.0, (y - 55) / 55.0) + noise(x / 30.0, y / 20.0) * 0.5
-        if (d < 0.95 + bayer(x, y) * 0.15) s.rect(x, y, 0x28203060)
+        val alpha = ((1.1 - d) * 60).coerceIn(0.0, 34.0).toInt()
+        if (alpha > 0) s.rect(x, y, (alpha shl 24) or 0x203060)
     }
     return s.bmp()
 }
@@ -62,6 +68,22 @@ class IslandView(context: Context) : View(context) {
     private val ids = HashMap<Int, Int>()
     private val desa = Desa()
     private var stale = true
+    private var seed = -1
+    private var pickSeed: Petak? = null
+    private var market = false
+    private var farming = false
+    private var harvesting = false
+    private var farmX = 0f
+    private var farmY = 0f
+    private var vx = 0f
+    private var vy = 0f
+    private var tracker: VelocityTracker? = null
+    private var moving: Placed? = null
+    private var message = ""
+    private var messageUntil = 0.0
+    private val floats = ArrayList<Triple<String, Petak, Double>>()
+    private val hold = Runnable { pickUp() }
+    private var help = false
     private val effects = ArrayList<Triple<String, Spot, Double>>()
     private var lastFrame = 0.0
     private var nextBird = 6.0
@@ -73,12 +95,13 @@ class IslandView(context: Context) : View(context) {
     private var preview: Bitmap? = null
 
     private val store = context.getSharedPreferences("pulau", Context.MODE_PRIVATE)
+    private val eko = Ekonomi(store)
     private var sound = store.getBoolean("sound", true)
     private var anim = store.getBoolean("anim", true)
     private var grid = store.getBoolean("grid", true)
-    private var placed = load(store.getString("items6", null))
+    private var placed = load(store.getString("items7", null))
     private var spots = placed.map { spot(it) }.sortedBy { it.z }
-    private val history = ArrayList<List<Placed>>()
+    private val history = ArrayList<Pair<List<Placed>, Int>>()
     private val hits = ArrayList<Pair<RectF, () -> Unit>>()
     private var ghost: Placed? = null
     private var tool = 0
@@ -113,6 +136,7 @@ class IslandView(context: Context) : View(context) {
     }).apply { isQuickScaleEnabled = false }
 
     init {
+        help = context.getSharedPreferences("pulau", Context.MODE_PRIVATE).getBoolean("help", true)
         sounds.setOnLoadCompleteListener { _, id, _ ->
             if (id == ids[R.raw.ambien_air]) {
                 sounds.play(id, 0.3f, 0.3f, 0, -1, 1f)
@@ -121,7 +145,7 @@ class IslandView(context: Context) : View(context) {
         }
         for (r in intArrayOf(R.raw.ambien_air, R.raw.pasang_pohon, R.raw.pasang_bangunan, R.raw.pasang_batu, R.raw.pasang_jalan,
             R.raw.pasang_jembatan, R.raw.hapus, R.raw.undo, R.raw.putar, R.raw.ui_tap, R.raw.ui_kategori, R.raw.ui_gagal,
-            R.raw.reset, R.raw.mulai, R.raw.npc_sapa, R.raw.kucing, R.raw.burung)) ids[r] = sounds.load(context, r, 1)
+            R.raw.reset, R.raw.mulai, R.raw.npc_sapa, R.raw.kucing, R.raw.burung, R.raw.tanam, R.raw.panen, R.raw.koin, R.raw.naik_level)) ids[r] = sounds.load(context, r, 1)
         pool.execute { FILES.forEach { gambar.draw(Canvas(), it, 0f, 0f, 0.0, 0, paint) } }
         pool.execute {
             val made = overview()
@@ -165,6 +189,7 @@ class IslandView(context: Context) : View(context) {
         many(5, "180,400 200,408 260,525 285,522 340,545 385,548 1050,455 1080,462 1105,458 1200,300 1295,345")
         many(6, "700,330 420,385")
         many(7, "300,95 930,130 560,330 1290,420 440,570 665,580")
+        for (i in -2..3) add(Placed(LADANG, c.u + i, c.v + 3))
         return out
     }
 
@@ -172,12 +197,127 @@ class IslandView(context: Context) : View(context) {
         stale = true
         placed = next
         spots = next.map { spot(it) }.sortedBy { it.z }
-        store.edit().putString("items6", next.joinToString(";") { "${it.type},${it.u},${it.v},${it.dir}" }).apply()
+        store.edit().putString("items7", next.joinToString(";") { "${it.type},${it.u},${it.v},${it.dir}" }).apply()
     }
 
-    private fun change(next: List<Placed>) {
-        history.add(placed)
+    private fun change(next: List<Placed>, cost: Int = 0) {
+        history.add(placed to cost)
+        eko.coins -= cost
+        eko.save()
         commit(next)
+    }
+
+    private fun say(text: String) {
+        message = text
+        messageUntil = now() + 2.5
+    }
+
+    private fun cancelGhost() {
+        moving?.let {
+            placed = placed + it
+            spots = placed.map { p -> spot(p) }.sortedBy { p -> p.z }
+            stale = true
+        }
+        moving = null
+        ghost = null
+    }
+
+    // tekan lama untuk memindahkan objek; data tersimpan baru diubah setelah dipasang
+    private fun pickUp() {
+        val t = tile(2, worldX(downX), worldY(downY))
+        val found = placed.lastOrNull { !flat(it.type) && t.u - it.u in 0 until it.w && t.v - it.v in 0 until it.h } ?: return
+        moving = found
+        ghost = found
+        placed = placed - found
+        spots = placed.map { spot(it) }.sortedBy { it.z }
+        stale = true
+        multi = true
+        play(R.raw.ui_tap)
+        invalidate()
+    }
+
+    private fun place(g: Placed) {
+        val old = moving
+        val cost = if (old != null) 0 else COST[g.type]
+        if (!canPlace(g) || eko.coins < cost) {
+            say(if (eko.coins < cost) "Koin kurang" else "Tidak bisa di sini")
+            play(R.raw.ui_gagal)
+            return
+        }
+        if (old != null) {
+            history.add((placed + old) to 0)
+            commit(placed + g)
+        } else change(placed + g, cost)
+        moving = null
+        ghost = null
+        play(placeSound(g.type))
+        effects.add(Triple("fx_pasang", spot(g), now()))
+    }
+
+    private fun plot(sx: Float, sy: Float): Petak? {
+        val t = tile(2, worldX(sx), worldY(sy))
+        return if (placed.any { it.type == LADANG && it.u == t.u && it.v == t.v }) Petak(t.u, t.v) else null
+    }
+
+    private fun work(sx: Float, sy: Float) {
+        val p = plot(sx, sy) ?: return
+        if (harvesting) eko.harvest(p)?.let {
+            floats.add(Triple("+1 ${TANAMAN[it].name}", p, now()))
+            play(R.raw.panen)
+        } else if (seed >= 0 && eko.plant(p, seed)) play(R.raw.tanam)
+    }
+
+    private fun gesture(e: MotionEvent): Boolean {
+        val free = tool == 0 && ghost == null && !market && !help
+        val v = tracker ?: VelocityTracker.obtain().also { tracker = it }
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) v.clear()
+        v.addMovement(e)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                vx = 0f
+                vy = 0f
+                farming = false
+                if (!free || hits.any { it.first.contains(e.x, e.y) }) return false
+                val p = plot(e.x, e.y)
+                harvesting = p != null && eko.ripe(p)
+                if (harvesting || (seed >= 0 && p != null && p !in eko.plots)) {
+                    farming = true
+                    farmX = e.x
+                    farmY = e.y
+                    work(e.x, e.y)
+                    return true
+                }
+                postDelayed(hold, 450)
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                removeCallbacks(hold)
+                farming = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (farming) {
+                    val steps = max(1, (hypot(e.x - farmX, e.y - farmY) / (6 * dp)).toInt())
+                    for (k in 1..steps) work(farmX + (e.x - farmX) * k / steps, farmY + (e.y - farmY) * k / steps)
+                    farmX = e.x
+                    farmY = e.y
+                    return true
+                }
+                if (hypot(e.x - downX, e.y - downY) > ViewConfiguration.get(context).scaledTouchSlop) removeCallbacks(hold)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                removeCallbacks(hold)
+                if (farming) {
+                    farming = false
+                    eko.save()
+                    return true
+                }
+                if (free && dragging && !multi) {
+                    v.computeCurrentVelocity(1000)
+                    vx = -v.xVelocity / zoom
+                    vy = -v.yVelocity / zoom
+                }
+            }
+        }
+        return false
     }
 
     private fun play(r: Int) {
@@ -210,19 +350,23 @@ class IslandView(context: Context) : View(context) {
     private var painted = false
 
     private fun save() {
-        store.edit().putString("items6", placed.joinToString(";") { "${it.type},${it.u},${it.v},${it.dir}" }).apply()
+        eko.save()
+        store.edit().putString("items7", placed.joinToString(";") { "${it.type},${it.u},${it.v},${it.dir}" }).apply()
     }
 
     private fun lay(p: Placed) {
         val others = placed.filterNot { it.type in ROADS && it.u == p.u && it.v == p.v }
         if (others.any { p.u - it.u in 0 until it.w && p.v - it.v in 0 until it.h }) return
         if (!fits(p.u, p.v, 1, 1)) return
+        if (eko.level < UNLOCK[p.type] || eko.coins < COST[p.type]) return
+        eko.coins -= COST[p.type]
         if (!painted) {
-            history.add(placed)
+            history.add(placed to 0)
             painted = true
             play(placeSound(p.type))
         }
         placed = others + p
+        history[history.lastIndex] = history.last().first to history.last().second + COST[p.type]
         stale = true
         spots = (spots.filterNot { it.p.type in ROADS && it.p.u == p.u && it.p.v == p.v } + spot(p)).sortedBy { it.z }
     }
@@ -244,6 +388,12 @@ class IslandView(context: Context) : View(context) {
     private fun tapWorld(sx: Float, sy: Float) {
         val g = ghost
         if (g == null && tool == 0) {
+            val p = plot(sx, sy)
+            pickSeed = if (p != null && p !in eko.plots) p else null
+            if (p != null && p in eko.plots) say("Tumbuh ${(eko.progress(p) * 100).toInt()}%")
+            market = false
+        }
+        if (g == null && tool == 0) {
             val x = worldX(sx)
             val y = worldY(sy)
             desa.warga.firstOrNull { !it.inside && hypot(it.x - x, it.y - it.lift - 8 - y) < 18 }?.let {
@@ -255,7 +405,7 @@ class IslandView(context: Context) : View(context) {
         else if (tool == 2) {
             val t = tile(2, worldX(sx), worldY(sy))
             placed.lastOrNull { t.u - it.u in 0 until it.w && t.v - it.v in 0 until it.h }?.let {
-                change(placed - it)
+                change(placed - it, -COST[it.type] / 2)
                 play(R.raw.hapus)
                 effects.add(Triple("fx_hapus", spot(it), now()))
             }
@@ -269,7 +419,11 @@ class IslandView(context: Context) : View(context) {
             return true
         }
         scaler.onTouchEvent(e)
-        val road = ghost?.type?.takeIf { it in ROADS }
+        if (gesture(e)) {
+            invalidate()
+            return true
+        }
+        val road = ghost?.type?.takeIf { flat(it) }
         val fx = if (e.pointerCount > 1) (e.getX(0) + e.getX(1)) / 2 else e.x
         val fy = if (e.pointerCount > 1) (e.getY(0) + e.getY(1)) / 2 else e.y
         when (e.actionMasked) {
@@ -346,9 +500,12 @@ class IslandView(context: Context) : View(context) {
 
     fun back(): Boolean {
         if (screen == 3) screen = 2
-        else if (screen == 2 && tool != 0) {
+        else if (screen == 2 && (tool != 0 || ghost != null || market || seed >= 0 || pickSeed != null)) {
             tool = 0
-            ghost = null
+            seed = -1
+            market = false
+            pickSeed = null
+            cancelGhost()
         } else return false
         confirmReset = false
         invalidate()
@@ -423,10 +580,10 @@ class IslandView(context: Context) : View(context) {
         row(1, 10, "Animasi", anim) { anim = !anim; keep("anim", anim) }
         row(2, 11, "Grid", grid) { grid = !grid; keep("grid", grid) }
         row(3, 5, if (confirmReset) "Tap lagi untuk reset" else "Reset pulau", null) {
-            if (confirmReset) { change(load(null)); play(R.raw.reset) }
+            if (confirmReset) { history.clear(); eko.reset(); commit(load(null)); play(R.raw.reset) }
             confirmReset = !confirmReset
         }
-        canvas.drawText("Shimaniwa 0.12.0", width / 2f, height - 12 * dp, ui)
+        canvas.drawText("Shimaniwa 1.1.0", width / 2f, height - 12 * dp, ui)
     }
 
     private fun drawWorld(canvas: Canvas, t: Double) {
@@ -490,11 +647,22 @@ class IslandView(context: Context) : View(context) {
         val walkers = desa.warga.filter { !it.inside }.sortedBy { it.y }
         var next = 0
         fun walker(w: Warga) = gambar.draw(canvas, "npc_${w.kind}_${if (w.moving) "jalan" else "diam"}",
-            w.x.toFloat(), (w.y - w.lift).toFloat(), t, if (w.dir <= 1) 0 else 1, paint, w.dir == 1 || w.dir == 2)
+            w.x.toFloat(), (w.y - w.lift).toFloat(), t, w.dir, paint)
         for (s in spots) {
             while (next < walkers.size && walkers[next].y < s.z) walker(walkers[next++])
             if (s.x < x0 - 80 || s.x > x1 + 80 || s.y < y0 - 40 || s.y > y1 + 100) continue
             sprite(s)
+            if (s.p.type == LADANG) {
+                val key = Petak(s.p.u, s.p.v)
+                val crop = eko.plots[key]?.first
+                if (crop != null) {
+                    gambar.draw(canvas, TANAMAN[crop].file, s.x.toFloat(), s.y.toFloat(), eko.stage(key).toDouble(), 0, paint)
+                    if (eko.ripe(key)) {
+                        bar.color = 0xFFF2C14E.toInt()
+                        canvas.drawCircle(s.x.toFloat(), s.y - 22f + sin(t * 5 + s.p.u).toFloat() * 2, 3.5f, bar)
+                    }
+                }
+            }
         }
         while (next < walkers.size) walker(walkers[next++])
         for (o in desa.lonely) {
@@ -506,6 +674,19 @@ class IslandView(context: Context) : View(context) {
             bar.color = -1
             canvas.drawRect(x - 1, top - 4, x + 1, top + 1, bar)
             canvas.drawRect(x - 1, top + 3, x + 1, top + 5, bar)
+        }
+        floats.removeAll { t - it.third > 1.2 }
+        for ((text, p, from) in floats) {
+            val small = Paint(ui).apply { textSize = 9f }
+            canvas.drawText(text, p.x.toFloat(), (p.y - 16 - (t - from) * 18).toFloat(), small)
+        }
+        if (abs(vx) + abs(vy) > 8f) {
+            camX = (camX + vx * dt.toFloat()).coerceIn(0f, WORLD_W.toFloat())
+            camY = (camY + vy * dt.toFloat()).coerceIn(0f, WORLD_H.toFloat())
+            val slow = exp(-5 * dt).toFloat()
+            vx *= slow
+            vy *= slow
+            postInvalidate()
         }
         effects.removeAll { t - it.third >= 0.5 }
         for ((name, s, from) in effects) gambar.draw(canvas, name, s.x.toFloat(), s.y.toFloat(), t - from, 0, paint)
@@ -612,15 +793,20 @@ class IslandView(context: Context) : View(context) {
             CATS[category].forEachIndexed { i, type ->
                 val x = 8 * dp + i * 86 * dp
                 button(canvas, RectF(x, panel + 36 * dp, x + 80 * dp, height - 4 * dp), if (ghost?.type == type) GRASS[1] else 0x55000000, "") {
-                    ghost = tile(type, camX.toDouble(), camY.toDouble())
-                    play(R.raw.ui_tap)
+                    if (eko.level < UNLOCK[type]) {
+                        say("Terbuka di level ${UNLOCK[type]}")
+                        play(R.raw.ui_gagal)
+                    } else {
+                        ghost = tile(type, camX.toDouble(), camY.toDouble())
+                        play(R.raw.ui_tap)
+                    }
                 }
                 thumb(canvas, type, x + 40 * dp, panel + 39 * dp, 72 * dp, 40 * dp)
-                canvas.drawText(NAMES[type], x + 40 * dp, height - 8 * dp, ui)
+                canvas.drawText(NAMES[type] + if (eko.level < UNLOCK[type]) " L${UNLOCK[type]}" else " ${COST[type]}", x + 40 * dp, height - 8 * dp, ui)
             }
         }
         val low = panel - 30 * dp
-        icon(canvas, 2, width - 88 * dp, low, dark) { history.removeLastOrNull()?.let { commit(it); play(R.raw.undo) } }
+        icon(canvas, 2, width - 88 * dp, low, dark) { history.removeLastOrNull()?.let { commit(it.first); eko.coins += it.second; eko.save(); play(R.raw.undo) } }
         icon(canvas, 1, width - 34 * dp, low, if (tool == 2) 0xEE8A3030.toInt() else dark) {
             tool = 2
             ghost = null
@@ -637,22 +823,112 @@ class IslandView(context: Context) : View(context) {
         bar.color = dark
         canvas.drawRoundRect(pill, 18 * dp, 18 * dp, bar)
         canvas.drawText("Warga ${desa.warga.size}", pill.centerX(), pill.centerY() + ui.textSize / 3, ui)
-        if (tool != 0) button(canvas, RectF(8 * dp, 8 * dp, 100 * dp, 46 * dp), green, "Selesai") {
+        if (tool != 0 || seed >= 0) button(canvas, RectF(8 * dp, 92 * dp, 100 * dp, 128 * dp), green, "Selesai") {
             tool = 0
-            ghost = null
+            seed = -1
+            cancelGhost()
         }
         val g = ghost
-        if (g != null && g.type !in ROADS) {
+        if (g != null && !flat(g.type)) {
             val mid = width / 2f
-            icon(canvas, 4, mid - 56 * dp, 30 * dp, green) {
-                if (canPlace(g)) {
-                    change(placed + g)
-                    ghost = null
-                    play(placeSound(g.type)); effects.add(Triple("fx_pasang", spot(g), now()))
+            icon(canvas, 4, mid - 56 * dp, 30 * dp, green) { place(g) }
+            icon(canvas, 5, mid, 30 * dp, 0xEE2D6F8C.toInt()) { ghost = Placed(g.type, g.u, g.v, (g.dir + 1) % 4); play(R.raw.putar) }
+            icon(canvas, 6, mid + 56 * dp, 30 * dp, 0xEE8A3030.toInt()) { cancelGhost() }
+        }
+    }
+
+    private fun drawHelp(canvas: Canvas) {
+        hits.add(RectF(0f, 0f, width.toFloat(), height.toFloat()) to {})
+        canvas.drawColor(0x99122F2A.toInt())
+        val card = RectF(width / 2f - 190 * dp, height / 2f - 110 * dp, width / 2f + 190 * dp, height / 2f + 110 * dp)
+        bar.color = 0xFF1F4A42.toInt()
+        canvas.drawRoundRect(card, 16 * dp, 16 * dp, bar)
+        listOf("Tap ladang untuk menanam, geser untuk banyak petak", "Titik emas berarti siap panen",
+            "Jual di Gudang, lalu bangun desa dengan tombol +", "Tekan lama objek untuk memindahkannya").forEachIndexed { i, line ->
+            canvas.drawText(line, width / 2f, card.top + (36 + i * 28) * dp, ui)
+        }
+        button(canvas, RectF(width / 2f - 60 * dp, card.bottom - 56 * dp, width / 2f + 60 * dp, card.bottom - 16 * dp), 0xFF2E7D46.toInt(), "Mulai") {
+            help = false
+            store.edit().putBoolean("help", false).apply()
+        }
+    }
+
+    private fun drawGame(canvas: Canvas) {
+        eko.population = desa.warga.size
+        eko.houses = placed.count { it.type == 6 }
+        eko.check()?.let {
+            say(it)
+            play(R.raw.koin)
+        }
+        if (eko.levelUp) {
+            eko.levelUp = false
+            say("Naik ke level ${eko.level}! Ada yang baru terbuka")
+            play(R.raw.naik_level)
+        }
+        val dark = 0xE6122F2A.toInt()
+        fun box(r: RectF, color: Int = dark) {
+            bar.color = color
+            canvas.drawRoundRect(r, 12 * dp, 12 * dp, bar)
+        }
+        val hud = RectF(8 * dp, 8 * dp, 188 * dp, 52 * dp)
+        box(hud)
+        bar.color = 0xFFF2C14E.toInt()
+        canvas.drawCircle(24 * dp, 26 * dp, 8 * dp, bar)
+        canvas.drawText("${eko.coins}", 60 * dp, 31 * dp, ui)
+        canvas.drawText("Level ${eko.level}", 140 * dp, 31 * dp, ui)
+        box(RectF(16 * dp, 40 * dp, 180 * dp, 46 * dp), 0x55FFFFFF)
+        box(RectF(16 * dp, 40 * dp, (16 + 164 * eko.levelProgress) * dp, 46 * dp), GRASS[3])
+        eko.goalText?.let {
+            val w = ui.measureText(it) + 20 * dp
+            box(RectF(8 * dp, 58 * dp, 8 * dp + w, 84 * dp))
+            canvas.drawText(it, 8 * dp + w / 2, 75 * dp, ui)
+        }
+        if (now() < messageUntil) {
+            val w = ui.measureText(message) + 32 * dp
+            box(RectF(width / 2f - w / 2, 58 * dp, width / 2f + w / 2, 90 * dp))
+            canvas.drawText(message, width / 2f, 79 * dp, ui)
+        }
+        if (tool != 1) button(canvas, RectF(8 * dp, height - 52 * dp, 104 * dp, height - 8 * dp), dark, "Gudang") {
+            market = !market
+            pickSeed = null
+            cancelGhost()
+        }
+        val p = pickSeed
+        if (p != null) TANAMAN.forEachIndexed { i, t ->
+            val x = width / 2f + (i - 1) * 130 * dp
+            val open = eko.level >= t.level
+            val label = if (open) "${t.name} ${t.cost}" else "${t.name} L${t.level}"
+            button(canvas, RectF(x - 62 * dp, height - 64 * dp, x + 62 * dp, height - 16 * dp), if (open) 0xEE2E7D46.toInt() else dark, label) {
+                if (eko.plant(p, i)) {
+                    seed = i
+                    pickSeed = null
+                    eko.save()
+                    play(R.raw.tanam)
+                    say("Geser di ladang lain untuk menanam")
+                } else {
+                    say(if (open) "Koin kurang" else "Terbuka di level ${t.level}")
+                    play(R.raw.ui_gagal)
+                }
+            }
+        }
+        if (!market) return
+        val card = RectF(width / 2f - 180 * dp, 56 * dp, width / 2f + 180 * dp, 296 * dp)
+        hits.add(card to {})
+        box(card, 0xF21F4A42.toInt())
+        canvas.drawText(TANAMAN.indices.joinToString("   ") { "${TANAMAN[it].name} ${eko.stock[it]}" }, width / 2f, 80 * dp, ui)
+        fun action(i: Int, label: String, ready: Boolean, run: () -> Unit) {
+            val top = (92 + i * 48) * dp
+            button(canvas, RectF(card.left + 12 * dp, top, card.right - 12 * dp, top + 40 * dp), if (ready) 0xFF2E7D46.toInt() else 0x44FFFFFF, label) {
+                if (ready) {
+                    run()
+                    play(R.raw.koin)
                 } else play(R.raw.ui_gagal)
             }
-            icon(canvas, 5, mid, 30 * dp, 0xEE2D6F8C.toInt()) { ghost = Placed(g.type, g.u, g.v, (g.dir + 1) % 4); play(R.raw.putar) }
-            icon(canvas, 6, mid + 56 * dp, 30 * dp, 0xEE8A3030.toInt()) { ghost = null }
+        }
+        action(0, "Jual semua  +${eko.stockValue}", eko.stockValue > 0) { eko.sellAll() }
+        if (desa.warga.isEmpty()) canvas.drawText("Bangun rumah dan jalan untuk menerima pesanan", width / 2f, 170 * dp, ui)
+        else eko.orders.forEachIndexed { i, o ->
+            action(i + 1, "Kirim ${o.qty} ${TANAMAN[o.crop].name}  +${o.coins}", eko.stock[o.crop] >= o.qty) { eko.fulfill(i) }
         }
     }
 
@@ -663,7 +939,9 @@ class IslandView(context: Context) : View(context) {
             2 -> {
                 drawWorld(canvas, (SystemClock.uptimeMillis() - start) / 1000.0)
                 drawUi(canvas)
-                if (anim) postInvalidateOnAnimation()
+                drawGame(canvas)
+                if (help) drawHelp(canvas)
+                if (anim) postInvalidateOnAnimation() else postInvalidateDelayed(500)
             }
             else -> drawSettings(canvas)
         }

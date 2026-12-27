@@ -56,16 +56,6 @@ private class Shape(s: String) {
 }
 
 private val COAST = Shape("70,215 120,150 160,115 250,75 340,55 430,60 520,60 570,90 660,105 740,112 800,105 850,60 900,48 980,68 1050,50 1130,62 1220,80 1310,95 1345,135 1350,215 1320,240 1250,270 1290,310 1370,345 1415,390 1380,440 1320,480 1290,560 1220,585 1110,575 1085,540 1020,510 940,500 915,520 920,555 860,575 760,575 700,595 660,560 650,500 590,470 500,465 420,490 430,550 390,580 290,575 220,540 140,510 95,450 110,400 180,385 190,350 130,320 105,270")
-private val HILLS = listOf(
-    "175,200 260,125 330,115 520,140 540,190 500,250 420,300 300,300 200,260",
-    "300,130 360,115 500,140 515,170 440,205 330,190 295,150",
-    "1020,105 1180,100 1295,165 1220,215 1150,228 1040,205 1090,175 1030,150",
-    "1022,110 1090,100 1180,112 1210,150 1130,180 1045,165",
-    "770,360 820,290 920,250 1040,260 1080,355 1020,420 900,420 830,400",
-    "818,330 870,300 960,300 975,380 890,385 820,355",
-    "103,425 190,400 300,395 400,420 395,470 330,495 250,505 170,500 110,460",
-    "220,440 270,415 370,420 395,445 340,470 250,465"
-).map { Shape(it) }
 private val POND = Shape("555,372 575,350 620,340 668,352 695,375 665,398 615,405 570,392")
 // Saluran air lurus mengikuti sumbu grid
 private val CHANNELS = listOf(Area(-4, -160, -2, 29), Area(-160, 31, -7, 33), Area(4, 31, 105, 33))
@@ -77,14 +67,9 @@ private fun channel(a: Double, b: Double) = CHANNELS.any { it.has(a, b) }
 private fun ta(x: Double, y: Double) = (x / 16 + y / 8) / 2 - U0
 private fun tb(x: Double, y: Double) = (y / 8 - x / 16) / 2 - V0
 
-fun level(x: Double, y: Double): Int {
-    val a = ta(x, y)
-    val b = tb(x, y)
-    if (CHANNELS.any { it.far(a, b) < 1.5 }) return 0
-    val wx = x + (noise(x / 40, y / 40) - 0.5) * 22
-    val wy = y + (noise(x / 40 + 7, y / 40) - 0.5) * 22
-    return min(HILLS.count { it.inside(wx, wy) }, 2)
-}
+// Pulau datar
+@Suppress("UNUSED_PARAMETER")
+fun level(x: Double, y: Double) = 0
 
 fun isoX(u: Double, v: Double) = ((u - v) * 16).roundToInt()
 fun isoY(u: Double, v: Double) = ((u + v) * 8).roundToInt()
@@ -103,35 +88,70 @@ fun fits(u: Int, v: Int, w: Int, h: Int, wet: Boolean = false): Boolean {
     return true
 }
 
-private fun paintGround(x: Double, y: Double, top: Boolean, coast: Double, sand: Double, pond: Double): Int {
+private fun rgb(v: Long) = (0xFF000000L or v).toInt()
+private fun mix(a: Int, b: Int, t: Double): Int {
+    if (t <= 0) return a
+    if (t >= 1) return b
+    val k = (t * 256).toInt()
+    fun part(s: Int) = (((a shr s and 255) * (256 - k) + (b shr s and 255) * k) shr 8) shl s
+    return (0xFF shl 24) or part(16) or part(8) or part(0)
+}
+// butiran halus supaya gradasi RGB_565 tidak bergaris
+private fun grain(c: Int, x: Int, y: Int): Int {
+    val d = (hash(x, y) * 7).toInt() - 3
+    fun part(s: Int) = ((c shr s and 255) + d).coerceIn(0, 255) shl s
+    return (0xFF shl 24) or part(16) or part(8) or part(0)
+}
+private val SHALLOW = rgb(0x6fd6c8)
+private val MIDSEA = rgb(0x35a3ae)
+private val DEEP = rgb(0x256c92)
+private val LIGHT = rgb(0xc8f4ea)
+private val GRASS_A = rgb(0x78b350)
+private val GRASS_B = rgb(0x93c562)
+private val GRASS_C = rgb(0x63a04c)
+private val GRASS_D = rgb(0xabd474)
+private val SAND_A = rgb(0xedd39c)
+private val SAND_B = rgb(0xf8e7bd)
+private val WET = rgb(0xcdae7c)
+
+private fun sea(x: Double, y: Double, d: Double): Int {
+    val c = mix(mix(SHALLOW, MIDSEA, d / 100), DEEP, (d - 90) / 230)
+    val glint = noise(x / 16 + noise(x / 50, y / 30) * 2, y / 5)
+    return mix(c, LIGHT, (glint - 0.74) * 1.1)
+}
+
+private fun paintGround(x: Double, y: Double, coast: Double, sand: Double, pond: Double): Int {
     val ix = x.toInt()
     val iy = y.toInt()
     val c = coast + (noise(x / 23, y / 17) - 0.5) * 18
-    if (top) {
-        if (c < 0) {
-            val d = -c
-            val band = if (d < 24) 3 else if (d < 60) 2 else if (d < 130) 1 else 0
-            return WATER[if (noise(x / 9, y / 2) > 0.8) min(band + 1, 3) else band]
-        }
-        val a = ta(x, y)
-        val b = tb(x, y)
-        if (channel(a, b)) {
-            val deep = channel(a - 0.25, b) && channel(a + 0.25, b) && channel(a, b - 0.25) && channel(a, b + 0.25)
-            return if (!deep && !POND.inside(x, y)) SAND[0] else WATER[if (noise(x / 9, y / 2) > 0.75) 3 else 2]
-        }
-        if (c < sand) return SAND[if (c < 5) 1 else if (hash(ix, iy) > 0.985) 0 else if (noise(x / 7, y / 4) > 0.65) 3 else 2]
-        val p = pond + (noise(x / 11, y / 11) - 0.5) * 6
-        if (p > -5) return WATER[if (p < 0) 4 else if (noise(x / 9, y / 2) > 0.75) 3 else 2]
+    if (c <= -3) return grain(sea(x, y, -c), ix, iy)
+    val tone = noise(x / 90, y / 70) * 0.6 + noise(x / 23, y / 19) * 0.28 + noise(x / 6, y / 5) * 0.12
+    var grass = mix(GRASS_A, GRASS_B, (tone - 0.35) * 3)
+    grass = mix(grass, GRASS_C, (noise(x / 45 + 9, y / 35) - 0.6) * 3)
+    grass = mix(grass, GRASS_D, (noise(x / 3, y / 4) - 0.72) * 1.6)
+    val beachColor = mix(mix(WET, SAND_A, (c - 3) / 12), SAND_B, (tone - 0.45) * 3)
+    var out = mix(beachColor, grass, (c - sand + 7) / 14)
+    val p = pond + (noise(x / 11, y / 11) - 0.5) * 6
+    if (p > -12) {
+        out = mix(out, SAND_A, (p + 12) / 5)
+        out = mix(out, mix(SHALLOW, MIDSEA, p / 60), (p + 4) / 4)
     }
-    if (hash(ix shr 1, iy) > 0.992) return GRASS[4]
-    return GRASS[if (noise(x / 37, y / 23) > 0.56) 3 else 2]
+    val a = ta(x, y)
+    val b = tb(x, y)
+    val e = CHANNELS.maxOf { -it.far(a, b) }
+    if (e > -0.45) {
+        out = mix(out, SAND_A, (e + 0.45) * 4)
+        out = mix(out, mix(SHALLOW, MIDSEA, e - 0.1), (e + 0.05) * 6)
+    }
+    if (c < 3) out = mix(sea(x, y, 0.0), out, (c + 3) / 6)
+    return grain(out, ix, iy)
 }
 
 class Chunk(val base: Bitmap, val foam: List<FloatArray>, val tufts: List<Pair<Int, Int>>)
 
 private val deepSea by lazy {
     val s = Px(CHUNK, CHUNK)
-    for (y in 0 until CHUNK) for (x in 0 until CHUNK) s.rect(x, y, WATER[if (noise(x / 9.0, y / 2.0) > 0.8) 1 else 0])
+    for (y in 0 until CHUNK) for (x in 0 until CHUNK) s.rect(x, y, grain(sea(x.toDouble(), y.toDouble(), 400.0), x, y))
     s.bmp(Bitmap.Config.RGB_565)
 }
 
@@ -140,7 +160,7 @@ fun overview(): Bitmap {
     for (y in 0 until s.h) for (x in 0 until s.w) {
         val wx = x * 12.0
         val wy = y * 12.0
-        s.rect(x, y, paintGround(wx, wy, true, COAST.signed(wx, wy), beach(wx, wy), POND.signed(wx, wy)))
+        s.rect(x, y, paintGround(wx, wy, COAST.signed(wx, wy), beach(wx, wy), POND.signed(wx, wy)))
     }
     return s.bmp(Bitmap.Config.RGB_565)
 }
@@ -151,7 +171,7 @@ fun makeChunk(cx: Int, cy: Int): Chunk {
     val n = CHUNK / 4 + 2
     fun grid(f: (Double, Double) -> Double) = DoubleArray(n * n) { f(ox + (it % n) * 4.0, oy + (it / n) * 4.0) }
     val coast = grid { x, y -> COAST.signed(x, y) }
-    if (coast.all { it < -170 }) return Chunk(deepSea, emptyList(), emptyList())
+    if (coast.all { it < -340 }) return Chunk(deepSea, emptyList(), emptyList())
     val sand = grid { x, y -> beach(x, y) }
     val pond = grid { x, y -> POND.signed(x, y) }
     fun at(g: DoubleArray, x: Int, y: Int): Double {
@@ -161,37 +181,27 @@ fun makeChunk(cx: Int, cy: Int): Chunk {
         val bot = g[i + n] + (g[i + n + 1] - g[i + n]) * fx
         return top + (bot - top) * (y % 4) / 4.0
     }
-    val rows = CHUNK + 2 * LIFT
-    val half = CHUNK / 2
-    val lv = IntArray(half * (rows / 2)) { level(ox + it % half * 2.0, oy + it / half * 2.0) }
     val base = Px(CHUNK, CHUNK)
     val foam = List(2) { ArrayList<Float>() }
     for (y in 0 until CHUNK) for (x in 0 until CHUNK) {
-        var h = 2 * LIFT
-        while (h > 0 && lv[(y + h) / 2 * half + x / 2] < (h + LIFT - 1) / LIFT) h--
-        val wx = ox + x + 0.5
-        val wy = oy + y + 0.5
-        if (h % LIFT != 0) {
-            base.rect(x, y, EARTH[if (h % LIFT > LIFT - 3) 0 else if (noise(wx / 5, wy / 2) > 0.55) 2 else 1])
-            continue
-        }
         val c = at(coast, x, y)
-        base.rect(x, y, paintGround(wx, wy + h, h == 0, c, at(sand, x, y), at(pond, x, y)))
-        if (h == 0) {
-            val phase = if (c > -3 && c < 0) 0 else if (c > -9 && c < -6) 1 else -1
-            if (phase >= 0) {
-                foam[phase].add(x + 0.5f)
-                foam[phase].add(y + 0.5f)
-            }
+        base.rect(x, y, paintGround(ox + x + 0.5, oy + y + 0.5, c, at(sand, x, y), at(pond, x, y)))
+        val phase = if (c > -3 && c < 0) 0 else if (c > -9 && c < -7) 1 else -1
+        if (phase >= 0) {
+            foam[phase].add(x + 0.5f)
+            foam[phase].add(y + 0.5f)
         }
     }
-    val tufts = ArrayList<Pair<Int, Int>>()
-    for (y in 6 until CHUNK step 7) for (x in 4 until CHUNK - 4 step 9) {
+    // rumpun rumput dan bunga kecil
+    val petals = intArrayOf(rgb(0xfffaf0), rgb(0xf6b4c0), rgb(0xf7d774))
+    for (y in 8 until CHUNK - 4 step 11) for (x in 4 until CHUNK - 8 step 13) {
         val k = hash(ox + x, oy + y)
-        val c = base.d[y * CHUNK + x]
-        if (k < 0.7 || (c != GRASS[2] && c != GRASS[3])) continue
-        if (k > 0.93) tufts.add(ox + x to oy + y)
-        else for (i in -2..2 step 2) base.rect(x + i, y - 2, GRASS[if (i == 0) 4 else 1], 1, 3)
+        val px = x + (hash(oy + y, ox + x) * 6).toInt()
+        val a = ta(ox + px.toDouble(), oy + y.toDouble())
+        val b = tb(ox + px.toDouble(), oy + y.toDouble())
+        if (k < 0.6 || at(coast, x, y) < at(sand, x, y) + 18 || at(pond, x, y) > -18 || CHANNELS.any { it.far(a, b) < 0.7 }) continue
+        for (i in 0..2) base.rect(px + i * 2, y - 3 + i % 2, if (i == 1) GRASS_D else GRASS_C, 1, 4)
+        if (k > 0.97) base.rect(px + 1, y - 5, petals[(k * 1000).toInt() % 3], 3, 3)
     }
-    return Chunk(base.bmp(Bitmap.Config.RGB_565), foam.map { it.toFloatArray() }, tufts)
+    return Chunk(base.bmp(Bitmap.Config.RGB_565), foam.map { it.toFloatArray() }, emptyList())
 }
