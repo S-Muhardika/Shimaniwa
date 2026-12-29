@@ -18,6 +18,7 @@ class Warga(val kind: String, val home: Petak) {
     var x = 0.0
     var y = 0.0
     var dir = 0
+    var face = 4
     var inside = true
     var moving = false
     var route = emptyList<Petak>()
@@ -28,7 +29,7 @@ class Warga(val kind: String, val home: Petak) {
 
     fun greet(t: Double) {
         moving = false
-        dir = 0
+        face = 4
         until = t + 3
     }
 }
@@ -44,22 +45,24 @@ class Desa {
     fun update(all: List<Objek>) {
         roads = all.filter { it.type in 8..11 }
             .flatMap { o -> (0 until o.w).flatMap { i -> (0 until o.h).map { Petak(o.u + i, o.v + it) } } }.toSet()
-        places = all.filter { it.type == 1 || it.type == 6 || it.type in 13..15 || it.type in 19..28 }
+        places = all.filter { it.type == 1 || it.type == 6 || it.type in 13..15 || it.type in 19..30 || it.type in 35..38 }
         doors = places.associate { p -> p.origin to p.edge().filter { it in roads } }
         val homes = places.filter { it.type == 6 || it.type == 1 }
+        val works = mapOf(25 to "pemerah", 27 to "pembuat_roti", 30 to "tukang_pos", 35 to "pedagang", 36 to "pemilik_penginapan")
         lonely = homes.filter { doors[it.origin].isNullOrEmpty() }
         val wanted = ArrayList<Pair<String, Petak>>()
         var houses = 0
         for (p in homes - lonely.toSet()) {
             if (p.type == 1) wanted.add((if ((p.u + p.v) % 2 == 0) "biksu" else "miko") to p.origin)
             else {
-                val kinds = listOf("petani", "gadis", "anak", "nelayan")
-                wanted.add(kinds[(houses * 2) % 4] to p.origin)
-                wanted.add(kinds[(houses * 2 + 1) % 4] to p.origin)
+                val kinds = listOf("petani", "gadis", "anak", "nelayan", "kakek", "tukang", "ahli_teh", "pelukis", "penjaga")
+                wanted.add(kinds[(houses * 2) % kinds.size] to p.origin)
+                wanted.add(kinds[(houses * 2 + 1) % kinds.size] to p.origin)
                 if (houses % 2 == 0) wanted.add("kucing" to p.origin)
                 houses++
             }
         }
+        for (p in places) works[p.type]?.let { if (!doors[p.origin].isNullOrEmpty()) wanted.add(it to p.origin) }
         val old = warga.toMutableList()
         warga.clear()
         for ((kind, home) in wanted.take(40)) {
@@ -136,6 +139,7 @@ class Desa {
                 w.next++
                 if (w.next == w.turn) {
                     w.moving = false
+                    w.face = Random.nextInt(4, 8)
                     w.until = t + 2 + Random.nextDouble() * 3
                 }
             } else {

@@ -10,18 +10,18 @@ import kotlin.math.*
 
 private class Placed(val type: Int, val u: Int, val v: Int, val dir: Int = 0)
 private class Spot(val p: Placed, val x: Int, val y: Int, val z: Int)
-private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal", "Batu Besar", "Bangku", "Sumur", "Kios", "Bunga", "Maple", "Ladang", "Pagoda", "Aula Kuil", "Lumbung", "Kincir", "Orangan", "Kandang Ayam", "Kandang Sapi", "Penggilingan", "Toko Roti", "Pabrik Susu")
-private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 2, 1, 3, 3, 2, 2, 1, 2, 2, 2, 2, 2)
+private val NAMES = listOf("Sakura", "Shrine", "Torii", "Lentera", "Pinus", "Bambu", "Rumah", "Batu", "Jembatan", "Setapak", "Jalan", "Aspal", "Batu Besar", "Bangku", "Sumur", "Kios", "Bunga", "Maple", "Ladang", "Pagoda", "Aula Kuil", "Lumbung", "Kincir", "Orangan", "Kandang Ayam", "Kandang Sapi", "Penggilingan", "Toko Roti", "Pabrik Susu", "Onsen", "Kantor Pos", "Jeruk", "Kesemek", "Dedalu", "Cemara", "Pasar", "Penginapan", "Kompleks Kuil", "Istana")
+private val SIZE = intArrayOf(2, 2, 1, 1, 1, 1, 2, 1, 2, 1, 1, 1, 2, 1, 1, 2, 1, 2, 1, 3, 3, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 7, 6, 9, 8)
 private const val LADANG = 18
 private fun flat(type: Int) = type in ROADS || type == LADANG
 // harga dan level buka, urut sesuai NAMES
-private val COST = intArrayOf(20, 300, 80, 30, 20, 20, 150, 10, 60, 3, 4, 6, 25, 35, 60, 180, 10, 25, 15, 900, 700, 250, 300, 40, 120, 400, 200, 500, 800)
-private val UNLOCK = intArrayOf(1, 4, 3, 2, 1, 1, 1, 1, 2, 1, 2, 4, 1, 2, 2, 2, 1, 3, 1, 5, 4, 2, 3, 1, 1, 3, 2, 3, 4)
+private val COST = intArrayOf(20, 300, 80, 30, 20, 20, 150, 10, 60, 3, 4, 6, 25, 35, 60, 180, 10, 25, 15, 900, 700, 250, 300, 40, 120, 400, 200, 500, 800, 600, 350, 80, 90, 70, 50, 1500, 2500, 4000, 8000)
+private val UNLOCK = intArrayOf(1, 4, 3, 2, 1, 1, 1, 1, 2, 1, 2, 4, 1, 2, 2, 2, 1, 3, 1, 5, 4, 2, 3, 1, 1, 3, 2, 3, 4, 3, 2, 2, 3, 2, 1, 3, 5, 6, 8)
 private val FILES = listOf("sakura", "kuil", "torii", "lentera", "pinus", "bambu", "rumah", "batu", "jembatan", "setapak",
-    "jalan_tanah", "jalan_aspal", "batu_besar", "bangku", "sumur", "kios", "bunga", "maple", "ladang", "pagoda", "aula", "lumbung", "kincir", "orangan", "kandang_ayam", "kandang_sapi", "penggilingan", "toko_roti", "pabrik_susu")
+    "jalan_tanah", "jalan_aspal", "batu_besar", "bangku", "sumur", "kios", "bunga", "maple", "ladang", "pagoda", "aula", "lumbung", "kincir", "orangan", "kandang_ayam", "kandang_sapi", "penggilingan", "toko_roti", "pabrik_susu", "onsen", "kantor_pos", "jeruk", "kesemek", "dedalu", "cemara", "pasar", "penginapan", "kompleks_kuil", "istana")
 private const val BRIDGE = 8
 private val ROADS = 9..11
-private val CATS = listOf(intArrayOf(18, 23), intArrayOf(0, 17, 4, 5, 16, 7, 12), intArrayOf(1, 6, 15, 2, 3, 14, 13), intArrayOf(8, 9, 10, 11), intArrayOf(19, 20, 21, 22), intArrayOf(24, 25, 26, 27, 28))
+private val CATS = listOf(intArrayOf(18, 23), intArrayOf(0, 17, 31, 32, 33, 4, 34, 5, 16, 7, 12), intArrayOf(1, 6, 15, 2, 29, 30, 3, 14, 13), intArrayOf(8, 9, 10, 11), intArrayOf(19, 20, 21, 22, 35, 36, 37, 38), intArrayOf(24, 25, 26, 27, 28))
 private val CAT_NAMES = listOf("Tani", "Alam", "Bangunan", "Jalan", "Besar", "Usaha")
 private fun spanU(type: Int, dir: Int) = if (type == BRIDGE) (if (dir % 2 == 1) 1 else 2) else SIZE[type]
 private fun spanV(type: Int, dir: Int) = if (type == BRIDGE) (if (dir % 2 == 1) 2 else 1) else SIZE[type]
@@ -54,7 +54,7 @@ private fun cloud(): Bitmap {
 
 class IslandView(context: Context) : View(context) {
     private val dp = resources.displayMetrics.density
-    private val paint = Paint().apply { isAntiAlias = true; isFilterBitmap = true }
+    private val paint = Paint().apply { isAntiAlias = false; isFilterBitmap = false }
     private val faded = Paint(paint).apply { alpha = 170 }
     private val petal = Paint().apply { color = PINK[3] }
     private val surf = Paint().apply { color = WATER[4]; strokeWidth = 1f; strokeCap = Paint.Cap.SQUARE }
@@ -122,8 +122,8 @@ class IslandView(context: Context) : View(context) {
 
     private var camX = 2700f
     private var camY = 1980f
-    private var zoom = 2.5f
-    private var pinch = 2.5f
+    private var zoom = 2f
+    private var pinch = 2f
     private var downX = 0f
     private var downY = 0f
     private var lastX = 0f
@@ -136,7 +136,7 @@ class IslandView(context: Context) : View(context) {
     private val scaler = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScale(detector: ScaleGestureDetector): Boolean {
             pinch = (pinch * detector.scaleFactor).coerceIn(1f, 3f)
-            zoom = (pinch * 2).roundToInt() / 2f
+            zoom = pinch.roundToInt().toFloat()
             return true
         }
     }).apply { isQuickScaleEnabled = false }
@@ -270,6 +270,10 @@ class IslandView(context: Context) : View(context) {
         ghost = null
         play(placeSound(g.type))
         effects.add(Triple("fx_pasang", spot(g), now()))
+        // objek yang sama langsung siap dipasang lagi di sebelahnya
+        if (old == null) ghost = listOf(g.w to 0, 0 to g.h, -g.w to 0)
+            .map { Placed(g.type, g.u + it.first, g.v + it.second, g.dir) }
+            .firstOrNull { canPlace(it) && eko.coins >= COST[g.type] }
     }
 
     private fun plot(sx: Float, sy: Float): Petak? {
@@ -345,7 +349,7 @@ class IslandView(context: Context) : View(context) {
     private fun now() = (SystemClock.uptimeMillis() - start) / 1000.0
 
     private fun placeSound(type: Int) = when (type) {
-        0, 4, 5, 16, 17 -> R.raw.pasang_pohon
+        0, 4, 5, 16, 17, in 31..34 -> R.raw.pasang_pohon
         7, 12 -> R.raw.pasang_batu
         BRIDGE -> R.raw.pasang_jembatan
         in ROADS -> R.raw.pasang_jalan
@@ -474,7 +478,7 @@ class IslandView(context: Context) : View(context) {
                 onUi = hits.any { it.first.contains(e.x, e.y) }
                 dragGhost = ghost?.let {
                     val s = spot(it)
-                    abs(worldX(e.x) - s.x) < 40 && worldY(e.y) - s.y > -70 && worldY(e.y) - s.y < 24
+                    abs(worldX(e.x) - s.x) < max(56, SIZE[it.type] * 16) && worldY(e.y) - s.y > -40 - SIZE[it.type] * 20 && worldY(e.y) - s.y < 40 + SIZE[it.type] * 8
                 } ?: false
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
@@ -490,6 +494,11 @@ class IslandView(context: Context) : View(context) {
                     paintTo(road, e.x, e.y)
                 } else if (!multi && dragging && dragGhost && g != null) {
                     ghost = tile(g.type, worldX(e.x), worldY(e.y), g.dir)
+                    // layar ikut bergeser saat objek diseret ke tepi
+                    if (e.x < 70 * dp) camX -= 8f
+                    if (e.x > width - 70 * dp) camX += 8f
+                    if (e.y < 70 * dp) camY -= 6f
+                    if (e.y > height - 70 * dp) camY += 6f
                 } else if ((multi && e.pointerCount > 1) || (!multi && dragging)) {
                     camX = (camX - (fx - lastX) / zoom).coerceIn(0f, WORLD_W.toFloat())
                     camY = (camY - (fy - lastY) / zoom).coerceIn(0f, WORLD_H.toFloat())
@@ -567,11 +576,15 @@ class IslandView(context: Context) : View(context) {
         heading.textSize = 46 * dp
         canvas.drawText("Shimaniwa", width / 2f, height * 0.22f, heading)
         if (screen == 0) {
-            if (SystemClock.uptimeMillis() - start > 1800) screen = 1
+            if (SystemClock.uptimeMillis() - start > 700) screen = 1
         } else {
             val missing = ArrayList<Pair<Int, Int>>()
             var total = 0
-            for (cy in 0..(WORLD_H - 1) / CHUNK) for (cx in 0..(WORLD_W - 1) / CHUNK) {
+            // cukup gambar area di sekitar layar; sisanya menyusul saat bermain
+            val halfW = width / zoom * 0.75f
+            val halfH = height / zoom * 0.75f
+            for (cy in Math.floorDiv((camY - halfH).toInt(), CHUNK)..Math.floorDiv((camY + halfH).toInt(), CHUNK))
+                for (cx in Math.floorDiv((camX - halfW).toInt(), CHUNK)..Math.floorDiv((camX + halfW).toInt(), CHUNK)) {
                 total++
                 if (chunks[(cy + 100) * 1000 + cx + 100] == null) missing.add(cx to cy)
             }
@@ -584,7 +597,6 @@ class IslandView(context: Context) : View(context) {
             canvas.drawRoundRect(RectF(track.left, track.top, track.left + track.width() * done / total, track.bottom), 7 * dp, 7 * dp, bar)
             canvas.drawText("${done * 100 / total}%", width / 2f, track.top - 6 * dp, ui)
             if (done == total) { screen = 2; play(R.raw.mulai) }
-            else if (done >= 40) icon(canvas, 7, width * 0.75f + 34 * dp, track.centerY(), 0xEE2E7D46.toInt()) { screen = 2 }
         }
         postInvalidateOnAnimation()
     }
@@ -619,7 +631,7 @@ class IslandView(context: Context) : View(context) {
             if (confirmReset) { history.clear(); eko.reset(); commit(load(null)); store.edit().remove("dock").apply(); addDockPath(); play(R.raw.reset) }
             confirmReset = !confirmReset
         }
-        canvas.drawText("Shimaniwa 1.3.0", width / 2f, height - 12 * dp, ui)
+        canvas.drawText("Shimaniwa 1.6.0", width / 2f, height - 12 * dp, ui)
     }
 
     private fun drawWorld(canvas: Canvas, t: Double) {
@@ -695,12 +707,12 @@ class IslandView(context: Context) : View(context) {
         val walkers = desa.warga.filter { !it.inside }.sortedBy { it.y }
         var next = 0
         fun walker(w: Warga) = gambar.draw(canvas, "npc_${w.kind}_${if (w.moving) "jalan" else "diam"}",
-            w.x.toFloat(), (w.y - w.lift).toFloat(), t, w.dir, paint)
+            w.x.toFloat(), (w.y - w.lift).toFloat(), t, if (w.moving) w.dir else w.face, paint)
         for (s in spots) {
             while (next < walkers.size && walkers[next].y < s.z) walker(walkers[next++])
-            if (s.x < x0 - 110 || s.x > x1 + 110 || s.y < y0 - 40 || s.y > y1 + 150) continue
+            if (s.x < x0 - 180 || s.x > x1 + 180 || s.y < y0 - 90 || s.y > y1 + 260) continue
             // pohon diperbesar, objek baru dipasang memantul sebentar
-            val size = if (s.p.type == 0 || s.p.type == 4 || s.p.type == 17) 1.35f else 1f
+            val size = 1f
             val age = effects.firstOrNull { it.first == "fx_pasang" && it.second.p === s.p }?.let { t - it.third } ?: 1.0
             val pop = if (age in 0.0..0.35) sin(age / 0.35 * PI).toFloat() * 0.18f else 0f
             canvas.save()
@@ -710,7 +722,7 @@ class IslandView(context: Context) : View(context) {
             RESEP.firstOrNull { it.building == s.p.type }?.let { r ->
                 val progress = eko.jobProgress(Petak(s.p.u, s.p.v), r)
                 val x = s.x.toFloat()
-                val y = s.y - 50f
+                val y = s.y - 66f
                 if (progress != null && progress < 1f) {
                     bar.color = 0xCC122F2A.toInt()
                     canvas.drawRect(x - 14, y, x + 14, y + 5, bar)
@@ -727,12 +739,11 @@ class IslandView(context: Context) : View(context) {
                 val crop = eko.plots[key]?.first
                 if (crop != null) {
                     canvas.save()
-                    canvas.scale(1.25f, 1.25f, s.x.toFloat(), s.y.toFloat())
                     gambar.draw(canvas, TANAMAN[crop].file, s.x.toFloat(), s.y.toFloat(), eko.stage(key).toDouble(), 0, paint)
                     canvas.restore()
                     if (eko.ripe(key)) {
                         bar.color = 0xFFF2C14E.toInt()
-                        canvas.drawCircle(s.x.toFloat(), s.y - 22f + sin(t * 5 + s.p.u).toFloat() * 2, 3.5f, bar)
+                        canvas.drawCircle(s.x.toFloat(), s.y - 32f + sin(t * 5 + s.p.u).toFloat() * 2, 3.5f, bar)
                     }
                 }
             }
@@ -861,8 +872,8 @@ class IslandView(context: Context) : View(context) {
 
     private fun thumb(canvas: Canvas, type: Int, cx: Float, top: Float, maxW: Float, maxH: Float) {
         canvas.save()
-        val k = maxH / if (SIZE[type] == 3) 140 else 80
-        canvas.translate(cx, top + maxH * 0.82f)
+        val k = maxH / (if (SIZE[type] >= 6) SIZE[type] * 24f else if (SIZE[type] == 3) 140f else 80f)
+        canvas.translate(cx, top + maxH * (if (SIZE[type] >= 6) 0.7f else 0.82f))
         canvas.scale(k, k)
         gambar.draw(canvas, FILES[type], 0f, 0f, 0.0, 0, paint)
         canvas.restore()
@@ -872,8 +883,8 @@ class IslandView(context: Context) : View(context) {
         hits.clear()
         val dark = 0xE6122F2A.toInt()
         val green = 0xEE2E7D46.toInt()
-        val panel = if (tool == 1) height - 100 * dp else height.toFloat()
-        if (tool == 1) {
+        val panel = if (tool == 1 && ghost == null) height - 100 * dp else height.toFloat()
+        if (tool == 1 && ghost == null) {
             bar.color = dark
             canvas.drawRect(0f, panel, width.toFloat(), height.toFloat(), bar)
             hits.add(RectF(0f, panel, width.toFloat(), height.toFloat()) to {})
@@ -881,9 +892,10 @@ class IslandView(context: Context) : View(context) {
                 val x = 8 * dp + i * 108 * dp
                 button(canvas, RectF(x, panel + 4 * dp, x + 102 * dp, panel + 32 * dp), if (i == category) GRASS[2] else dark, name) { category = i; play(R.raw.ui_kategori) }
             }
+            val cell = min(86 * dp, (width - 16 * dp) / CATS[category].size)
             CATS[category].forEachIndexed { i, type ->
-                val x = 8 * dp + i * 86 * dp
-                button(canvas, RectF(x, panel + 36 * dp, x + 80 * dp, height - 4 * dp), if (ghost?.type == type) GRASS[1] else 0x55000000, "") {
+                val x = 8 * dp + i * cell
+                button(canvas, RectF(x, panel + 36 * dp, x + cell - 6 * dp, height - 4 * dp), if (ghost?.type == type) GRASS[1] else 0x55000000, "") {
                     if (eko.level < UNLOCK[type]) {
                         say("Terbuka di level ${UNLOCK[type]}")
                         play(R.raw.ui_gagal)
@@ -892,8 +904,8 @@ class IslandView(context: Context) : View(context) {
                         play(R.raw.ui_tap)
                     }
                 }
-                thumb(canvas, type, x + 40 * dp, panel + 39 * dp, 72 * dp, 40 * dp)
-                canvas.drawText(NAMES[type] + if (eko.level < UNLOCK[type]) " L${UNLOCK[type]}" else " ${COST[type]}", x + 40 * dp, height - 8 * dp, ui)
+                thumb(canvas, type, x + cell / 2 - 3 * dp, panel + 39 * dp, cell - 14 * dp, 40 * dp)
+                canvas.drawText(NAMES[type] + if (eko.level < UNLOCK[type]) " L${UNLOCK[type]}" else " ${COST[type]}", x + cell / 2 - 3 * dp, height - 8 * dp, ui)
             }
         }
         val low = panel - 30 * dp
@@ -921,10 +933,12 @@ class IslandView(context: Context) : View(context) {
         }
         val g = ghost
         if (g != null && !flat(g.type)) {
-            val mid = width / 2f
-            icon(canvas, 4, mid - 56 * dp, 30 * dp, green) { place(g) }
-            icon(canvas, 5, mid, 30 * dp, 0xEE2D6F8C.toInt()) { ghost = Placed(g.type, g.u, g.v, (g.dir + 1) % 4); play(R.raw.putar) }
-            icon(canvas, 6, mid + 56 * dp, 30 * dp, 0xEE8A3030.toInt()) { cancelGhost() }
+            val at = spot(g)
+            val mid = ((at.x - camX) * zoom + width / 2f).coerceIn(90 * dp, width - 90 * dp)
+            val under = ((at.y - camY) * zoom + height / 2f + 56 * dp).coerceIn(110 * dp, height - 30 * dp)
+            icon(canvas, 4, mid - 56 * dp, under, green) { place(g) }
+            icon(canvas, 5, mid, under, 0xEE2D6F8C.toInt()) { ghost = Placed(g.type, g.u, g.v, (g.dir + 1) % 4); play(R.raw.putar) }
+            icon(canvas, 6, mid + 56 * dp, under, 0xEE8A3030.toInt()) { cancelGhost() }
         }
     }
 
@@ -987,11 +1001,12 @@ class IslandView(context: Context) : View(context) {
         }
         val p = pickSeed
         if (p != null) TANAMAN.forEachIndexed { i, t ->
-            val cell = (width - 16 * dp) / TANAMAN.size
-            val x = 8 * dp + (i + 0.5f) * cell
+            val cell = (width - 16 * dp) / 5
+            val x = 8 * dp + (i % 5 + 0.5f) * cell
+            val rowTop = height - (108 - (i / 5) * 48) * dp
             val open = eko.level >= t.level
             val label = if (open) "${t.name} ${t.cost}" else "${t.name} L${t.level}"
-            button(canvas, RectF(x - cell / 2 + 2 * dp, height - 64 * dp, x + cell / 2 - 2 * dp, height - 16 * dp), if (open) 0xEE2E7D46.toInt() else dark, label) {
+            button(canvas, RectF(x - cell / 2 + 2 * dp, rowTop, x + cell / 2 - 2 * dp, rowTop + 44 * dp), if (open) 0xEE2E7D46.toInt() else dark, label) {
                 if (eko.plant(p, i)) {
                     seed = i
                     pickSeed = null

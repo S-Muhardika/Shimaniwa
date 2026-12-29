@@ -13,15 +13,21 @@ val TANAMAN = listOf(
     Tanaman("Tomat", 90, 8, 20, 5, 2, "tanam_tomat"),
     Tanaman("Jagung", 300, 20, 55, 11, 3, "tanam_jagung"),
     Tanaman("Kubis", 220, 16, 42, 9, 3, "tanam_kubis"),
-    Tanaman("Labu", 900, 50, 165, 28, 5, "tanam_labu")
+    Tanaman("Labu", 900, 50, 165, 28, 5, "tanam_labu"),
+    Tanaman("Teh", 200, 14, 36, 8, 2, "tanam_teh"),
+    Tanaman("Lobak", 100, 9, 23, 5, 1, "tanam_lobak"),
+    Tanaman("Terong", 360, 24, 66, 13, 4, "tanam_terong")
 )
 
 class Barang(val name: String, val price: Int, val xp: Int)
 
 // tanaman (0-6) lalu hasil ternak dan olahan (7-11)
-val BARANG = TANAMAN.map { Barang(it.name, it.price, it.xp) } + listOf(
+val BARANG = TANAMAN.take(7).map { Barang(it.name, it.price, it.xp) } + listOf(
     Barang("Telur", 14, 3), Barang("Susu", 40, 8), Barang("Tepung", 28, 6), Barang("Roti", 80, 18), Barang("Keju", 190, 30)
-)
+) + TANAMAN.drop(7).map { Barang(it.name, it.price, it.xp) }
+
+// tanaman tambahan disimpan setelah hasil olahan supaya simpanan lama tidak bergeser
+fun itemOf(crop: Int) = if (crop < 7) crop else crop + 5
 
 class Resep(val building: Int, val inputs: List<Pair<Int, Int>>, val output: Int, val qty: Int, val seconds: Int)
 
@@ -87,7 +93,7 @@ class Ekonomi(private val store: SharedPreferences) {
 
     fun progress(p: Petak) = plots[p]?.let { (System.currentTimeMillis() - it.second) / 1000f / TANAMAN[it.first].seconds } ?: 0f
     fun ripe(p: Petak) = p in plots && progress(p) >= 1f
-    fun stage(p: Petak) = if (progress(p) >= 1f) 2 else if (progress(p) >= 0.45f) 1 else 0
+    fun stage(p: Petak) = (progress(p) * 3).toInt().coerceIn(0, 3)
 
     fun plant(p: Petak, crop: Int): Boolean {
         val t = TANAMAN[crop]
@@ -101,7 +107,7 @@ class Ekonomi(private val store: SharedPreferences) {
     fun harvest(p: Petak): Int? {
         if (!ripe(p)) return null
         val crop = plots.remove(p)?.first ?: return null
-        stock[crop]++
+        stock[itemOf(crop)]++
         stat[1]++
         gain(TANAMAN[crop].xp)
         return crop
@@ -170,7 +176,7 @@ class Ekonomi(private val store: SharedPreferences) {
     }
 
     private fun order(): Pesanan {
-        val open = TANAMAN.indices.filter { TANAMAN[it].level <= level } + RESEP.filter { it.building in built }.map { it.output }
+        val open = TANAMAN.indices.filter { TANAMAN[it].level <= level }.map { itemOf(it) } + RESEP.filter { it.building in built }.map { it.output }
         return Pesanan(open.random(), Random.nextInt(3, 9))
     }
 

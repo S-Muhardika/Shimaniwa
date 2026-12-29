@@ -27,7 +27,7 @@ Sakura, shrine, torii, lentera, pinus, bambu, rumah, batu, batu besar, jembatan,
 Bangun rumah, lalu pasang jalan yang menempel ke rumah. Tiap rumah menghuni 2 warga, kuil 1. Warga berkunjung ke kios, sumur, bangku, atau kuil lewat jalan.
 
 ## Pembuka
-Splash, lalu loading sampai pulau selesai digambar. Tombol segitiga untuk masuk lebih awal.
+Splash, lalu loading singkat untuk area sekitar desa. Sisa pulau digambar sambil bermain.
 
 ## Pengaturan (ikon gear)
 Suara, animasi, grid, dan reset pulau. Matikan animasi kalau HP terasa berat.
@@ -44,6 +44,9 @@ Di `app/src/main/kotlin/com/shimaniwa/game/`:
 - `Art.kt`: palet dan sprite
 
 Riwayat versi ada di `CHANGELOG.md`.
+
+## Aset bangunan
+`art/ai_*.png` dan `manifest_ai.json` menimpa aset bawaan. Dibuat ulang dengan `tools/pasang_aset_ai.py`.
 
 ## Aset
 - `app/src/main/assets/art/`: sprite sheet PNG mendatar; ukuran frame, jumlah, fps, dan titik jangkar ada di `manifest.json`.

@@ -98,8 +98,8 @@ private fun mix(a: Int, b: Int, t: Double): Int {
 }
 // butiran halus supaya gradasi RGB_565 tidak bergaris
 private fun grain(c: Int, x: Int, y: Int): Int {
-    val d = (hash(x, y) * 7).toInt() - 3
-    fun part(s: Int) = ((c shr s and 255) + d).coerceIn(0, 255) shl s
+    val d = (hash(x, y) * 14).toInt() - 7
+    fun part(s: Int) = (((c shr s and 255) + d).coerceIn(0, 255) and 0xF0 or 8) shl s
     return (0xFF shl 24) or part(16) or part(8) or part(0)
 }
 private val SHALLOW = rgb(0x6fd6c8)

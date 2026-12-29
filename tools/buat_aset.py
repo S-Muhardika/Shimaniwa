@@ -20,12 +20,24 @@ def face(pts,f): return poly([P(*p) for p in pts],f)
 def box(a0,b0,a1,b1,z0,z1,top,left,right):
     s=''
     for n,p,q in (((0,1),(a0,b1),(a1,b1)),((1,0),(a1,b1),(a1,b0)),((0,-1),(a1,b0),(a0,b0)),((-1,0),(a0,b0),(a0,b1))):
-        if seen(*n): s+=face([(*p,z0),(*q,z0),(*q,z1),(*p,z1)],left if R(*n)==(0,1) else right)
+        if seen(*n):
+            s+=face([(*p,z0),(*q,z0),(*q,z1),(*p,z1)],left if R(*n)==(0,1) else right)
+            if z1-z0>40:
+                for c in (p,q): s+=ln(*P(*c,z0),*P(*c,z1),'#8a5a44',8)
+                for z in (z0+6,z1-10): s+=ln(*P(*p,z),*P(*q,z),'#8a5a44',6)
     return s+face([(a0,b0,z1),(a1,b0,z1),(a1,b1,z1),(a0,b1,z1)],top)
 def roof(h,z,rise,l,r):
     c=[(-h,h),(h,h),(h,-h),(-h,-h)]
     fs=[((0,1),0,1),((1,0),1,2),((0,-1),2,3),((-1,0),3,0)]
-    return ''.join(face([(*c[i],z),(*c[j],z),(0,0,z+rise)],l if R(*n)[0]==0 else r) for n,i,j in sorted(fs,key=lambda f:seen(*f[0])))
+    s=''
+    for n,i,j in sorted(fs,key=lambda f:seen(*f[0])):
+        s+=face([(*c[i],z),(*c[j],z),(0,0,z+rise)],l if R(*n)[0]==0 else r)
+        if seen(*n):
+            for q in range(1,6):
+                a=c[i][0]+(c[j][0]-c[i][0])*q/6; b=c[i][1]+(c[j][1]-c[i][1])*q/6
+                s+=ln(*P(a,b,z),*P(a*.12,b*.12,z+rise*.88),INK,4)
+            s+=ln(*P(*c[i],z),*P(*c[j],z),'#e8dcc4',8)
+    return s+el(*P(0,0,z+rise),9,7,'#f2c14e',1,4)
 CX,CY=160,240
 def shadow(rx,ry): return el(CX+12,CY+4,rx,ry,INK,.18)
 
@@ -144,7 +156,7 @@ roads={'setapak':''.join(el(x,y,16,9,'#aab6c2',1,2) for x,y in [(40,26),(70,40),
        'jalan_aspal':diamond('#4a4f63',dots('#656b80',18,2)+ln(40,20,60,30,'#f2dda0',5)+ln(72,36,92,46,'#f2dda0',5))}
 
 def npc(kind,aksi,t,v):
-    side=1 if v in (0,3) else -1; back=v>1; fwd=-1 if back else 1
+    side=(1,-1,-1,1,0,0,1,-1)[v]; back=v in (2,3,5); fwd=(1,1,-1,-1,1,-1,0,0)[v]
     robe,shade,hair={'gadis':('#e8859f','#c9607f','#3f2b3a'),'petani':('#6a9a7e','#4e7a63','#4d3040'),'anak':('#6a9fe0','#4d7fc0','#2f2038'),
         'biksu':('#eaa24e','#c98232','#d9a98a'),'miko':('#f6f1ea','#d9483f','#2f2038'),'nelayan':('#4d7f9f','#38637f','#4d3040')}[kind]
     walk=aksi=='jalan'; ph=math.sin(TAU*t) if walk else 0
@@ -158,25 +170,26 @@ def npc(kind,aksi,t,v):
     def arm(x,p):
         ex=x+side*p*10; ey=89+fwd*p*3
         return ln(x,68,ex,ey,INK,11)+ln(x,68,ex,ey,robe,7)+el(ex,ey+4,4,4,'#f7cfae',1,2)
-    s+=arm(48-side*13,ph)
+    s+=arm(48-(side*13 if side else 16),ph)
     s+=poly([(37,61),(59,61),(66,99),(30,99)],robe)+poly([(48+side*3,63),(48-side*11,63),(48-side*17,97),(48-side*4,97)],shade,0)
     if kind=='miko': s+=poly([(33,80),(63,80),(66,99),(30,99)],'#d9483f')
     s+=ln(34,79,62,79,'#f2dda0',8)
     if back: s+=poly([(38,73),(48,79),(58,73),(56,87),(48,81),(40,87)],'#f2c14e',2)
     else: s+=ln(48+side*7-9,62,48+side*7,76,INK,2.5)+ln(48+side*7+9,62,48+side*7,76,INK,2.5)
     if kind in ('petani','nelayan','gadis'): s+=el(48+(14 if v in (1,2) else -14),88,8,9,'#a9754f',1,3)
-    s+=arm(48+side*12,-ph)
+    s+=arm(48+(side*12 if side else 16),-ph)
     hx=48+side*2
     s+=el(hx,41,21,21,'#f7cfae',1,3)
     if not back:
-        if kind!='biksu': s+=f'<path d="M{hx-side*22} 52 Q{hx-side*28} 14 {hx} 17 Q{hx+side*24} 16 {hx+side*21} 38 Q{hx+side*6} 28 {hx-side*4} 31 Q{hx-side*14} 34 {hx-side*13} 56 Z" fill="{hair}" stroke="{INK}" stroke-width="3"/>'
-        s+=el(hx-side*11,45,4,5,'#f7cfae',1,2)
+        if v==4 and kind!='biksu': s+=f'<path d="M{hx-22} 48 Q{hx-27} 15 {hx} 17 Q{hx+27} 15 {hx+22} 48 Q{hx+12} 29 {hx} 31 Q{hx-12} 29 {hx-22} 48 Z" fill="{hair}" stroke="{INK}" stroke-width="3"/>'
+        elif kind!='biksu': s+=f'<path d="M{hx-side*22} 52 Q{hx-side*28} 14 {hx} 17 Q{hx+side*24} 16 {hx+side*21} 38 Q{hx+side*6} 28 {hx-side*4} 31 Q{hx-side*14} 34 {hx-side*13} 56 Z" fill="{hair}" stroke="{INK}" stroke-width="3"/>'
+        if side: s+=el(hx-side*11,45,4,5,'#f7cfae',1,2)
         blink=not walk and .5<t<.62
-        for x in (hx+side*2,hx+side*13): s+=el(x,43,2.6,.8 if blink else 3.8,INK)
+        for x in ((hx-8,hx+8) if v==4 else (hx+side*11,) if v>5 else (hx+side*2,hx+side*13)): s+=el(x,43,2.6,.8 if blink else 3.8,INK)
         s+=el(hx+side*20,47,3,2.5,'#eebb98')+el(hx+side*2,50,4,2.5,'#ee8f9c',.6)+ln(hx+side*8,53,hx+side*13,52,INK,2)
     else:
         s+=el(hx+side*20,45,3,3,'#f7cfae',1,2)+el(hx-side*1,39,22,21,hair,1,3)
-        s+=el(hx+side*16,46,4,5,'#f7cfae',1,2)
+        if side: s+=el(hx+side*16,46,4,5,'#f7cfae',1,2)
         if kind in ('gadis','miko'): s+=el(hx-side*6,60,8,10,hair,1,3)
     if kind in ('petani','nelayan'): s+=poly([(hx-34,28),(hx+side*2,4),(hx+34,28),(hx,35)],'#e3c185' if kind=='petani' else '#9aa7b8')
     if kind in ('gadis','miko'): s+=el(hx-side*15,24,7,7,'#f6b4c0' if kind=='gadis' else '#d9483f',1,2)
@@ -199,20 +212,31 @@ def fx_hapus(t):
 def fx_riak(t):
     return ''.join(f'<ellipse cx="64" cy="64" rx="{8+k*52:.0f}" ry="{4+k*26:.0f}" fill="none" stroke="#e8fff8" stroke-width="4" opacity="{1-k:.2f}"/>' for k in (t,(t+.5)%1))
 
-K=.75
-def render(body,w,h):
+K=.25
+BOOST={'sakura':1.35,'maple':1.35,'pinus':1.35,'tanam_padi':1.25,'tanam_wortel':1.25,'tanam_stroberi':1.25,'tanam_tomat':1.25,'tanam_jagung':1.25,'tanam_kubis':1.25,'tanam_labu':1.25}
+def pixel(im):
+    a=np.array(im); al=a[...,3].copy()
+    solid=al>=120; soft=(al>=24)&~solid
+    a[...,:3]=np.clip(a[...,:3].astype(int)//20*20+10,0,255)
+    a[...,3]=np.where(solid,255,np.where(soft,70,0))
+    p=np.pad(solid,1)
+    a[(p[:-2,1:-1]|p[2:,1:-1]|p[1:-1,:-2]|p[1:-1,2:])&~solid]=(58,42,64,255)
+    return Image.fromarray(a)
+def render(body,w,h,k=K):
     x=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{body}</svg>'
-    return Image.open(io.BytesIO(cairosvg.svg2png(bytestring=x.encode(),output_width=int(w*K),output_height=int(h*K)))).convert('RGBA')
+    W,H=int(w*k),int(h*k)
+    big=Image.open(io.BytesIO(cairosvg.svg2png(bytestring=x.encode(),output_width=W*4,output_height=H*4))).convert('RGBA')
+    return pixel(big.resize((W,H),Image.BOX))
 thumbs=[]
 def sheet(name,fn,w,h,n,fps,anchor,dirs=1):
     global ROT
-    W,H=int(w*K),int(h*K); img=Image.new('RGBA',(W*n,H*dirs))
+    k=K*BOOST.get(name,1); W,H=int(w*k),int(h*k); img=Image.new('RGBA',(W*n,H*dirs))
     for d in range(dirs):
         ROT=d
-        for i in range(n): img.paste(render(fn(i/n),w,h),(i*W,d*H))
+        for i in range(n): img.paste(render(fn(i/n),w,h,k),(i*W,d*H))
     ROT=0
     img.save(f'{ART}/{name}.png',optimize=True); thumbs.append((name,img.crop((0,0,W,H))))
-    manifest[name]={'frame':[W,H],'frames':n,'dirs':dirs,'fps':fps,'anchor':[int(anchor[0]*K),int(anchor[1]*K)]}
+    manifest[name]={'frame':[W,H],'frames':n,'dirs':dirs,'fps':fps,'anchor':[int(anchor[0]*k),int(anchor[1]*k)]}
 for f in (sakura,maple,pinus,bambu,bunga,lentera,sumur): sheet(f.__name__,f,320,320,8,8,[160,240])
 for f in (torii,kuil,rumah,jembatan,bangku,kios): sheet(f.__name__,f,320,320,6,6,[160,240],4)
 for f in (batu,batu_besar): sheet(f.__name__,f,320,320,1,1,[160,240])
@@ -220,8 +244,8 @@ for name,body in roads.items():
     sheet(name,lambda t,b=body:f'<g transform="translate(128 0) scale(-1 1)">{b}</g>' if ROT%2 else b,128,64,1,1,[64,32],2)
 for k in ('gadis','petani','anak','biksu','miko','nelayan','kucing'):
     for a,f in (('diam',6),('jalan',10)):
-        fn=lambda t,k=k,a=a:(kucing(a,t,ROT) if k=='kucing' else npc(k,a,t,ROT))
-        sheet(f'npc_{k}_{a}',fn,96,128,8,f,[48,116],4)
+        fn=lambda t,k=k,a=a:(kucing(a,t,ROT%4) if k=='kucing' else npc(k,a,t,ROT))
+        sheet(f'npc_{k}_{a}',fn,96,128,8,f,[48,116],8)
 for f in (fx_pasang,fx_hapus,fx_riak): sheet(f.__name__,f,128,128,8,16,[64,80])
 json.dump(manifest,open(f'{ART}/manifest.json','w'))
 
@@ -470,3 +494,28 @@ for f in (kandang_ayam,kandang_sapi,penggilingan,toko_roti,pabrik_susu,derek,kap
 sheet('gudang_pelabuhan',gudang_pelabuhan,320,320,1,1,[160,240])
 sheet('dermaga',dermaga,128,96,1,1,[64,40])
 json.dump(manifest,open(f'{ART}/manifest.json','w'))
+
+def kapal(t):
+    d=math.sin(TAU*t)*5; w=math.sin(TAU*t+1)*8
+    s=el(168,262,140,30,'#2f7f95',.4)
+    for i in range(3): s+=el(46-i*12+w,254+i*7,26-i*5,4,'#c8f4ea',.9)
+    s+=f'<g transform="translate(0 {d:.1f})">'
+    s+=f'<path d="M22 204 Q52 214 92 202 L250 130 Q282 112 304 92 Q308 150 270 186 Q190 254 108 266 Q48 266 22 204 Z" fill="#8a4f36" stroke="{INK}" stroke-width="6"/>'
+    s+=f'<path d="M22 204 Q60 190 92 180 L246 110 Q280 96 304 92 Q282 114 250 130 L92 202 Q52 216 22 204 Z" fill="#d9a46c" stroke="{INK}" stroke-width="5"/>'
+    for k in (20,40): s+=f'<path d="M34 {214+k*.7:.0f} Q130 {250+k*.4:.0f} 288 {128+k}" fill="none" stroke="#5c3326" stroke-width="5"/>'
+    for x,y in ((70,192),(104,178),(214,128),(246,112)): s+=ln(x,y,x,y-18,'#6f4745',7)
+    s+=ln(70,176,104,162,'#6f4745',6)+ln(214,112,246,96,'#6f4745',6)
+    s+=poly([(216,142),(260,122),(260,86),(216,106)],'#efe4cc')+poly([(206,108),(240,72),(272,82),(264,90)],'#c9584c')+poly([(232,120),(246,114),(246,134),(232,140)],'#6f4745')
+    for x,y in ((64,200),(92,194)): s+=poly([(x,y),(x+24,y-10),(x+24,y-32),(x,y-22)],'#c98f52')
+    s+=ln(160,176,160,14,INK,16)+ln(160,176,160,14,'#6f4745',10)
+    s+=f'<path d="M96 46 L226 30 Q{254+w:.0f} 92 226 134 L96 156 Q{124+w:.0f} 104 96 46 Z" fill="#fff6dd" stroke="{INK}" stroke-width="6"/>'
+    for x in (128,162,196): s+=f'<path d="M{x} {42-(x-128)*.12:.0f} Q{x+26+w:.0f} 96 {x} {150-(x-128)*.17:.0f}" fill="none" stroke="#d9483f" stroke-width="11"/>'
+    s+=ln(90,44,232,27,'#6f4745',9)+ln(90,158,232,136,'#6f4745',9)+poly([(160,14),(206,8+w*.6),(160,32)],'#d9483f')
+    return s+'</g>'
+sheet('kapal',kapal,320,320,6,6,[160,240])
+json.dump(manifest,open(f'{ART}/manifest.json','w'))
+cols=8; board=Image.new('RGB',(cols*200,math.ceil(len(thumbs)/cols)*200),'#93c562')
+for i,(name,im) in enumerate(thumbs):
+    f=min(3,190//max(im.size)) or 1; im=im.resize((im.width*f,im.height*f),Image.NEAREST); im.thumbnail((190,190),Image.NEAREST)
+    board.paste(im,(i%cols*200+(200-im.width)//2,i//cols*200+(200-im.height)//2),im)
+board.save('docs/preview_aset.png')

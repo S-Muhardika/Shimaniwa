@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.6.0
+- Pohon baru dari aset AI dengan goyangan angin; tambah jeruk, kesemek, dedalu, cemara.
+- Tanaman 4 tahap; tambah teh, lobak, terong.
+- Bangunan besar: pasar, penginapan, kompleks kuil, istana.
+- 16 karakter warga baru.
+
+## 1.5.0
+- 16 bangunan baru dari aset buatan AI, masing-masing 4 arah.
+- Objek baru: onsen dan kantor pos.
+
+## 1.4.0
+- Semua aset kembali bergaya pixel art; zoom per tingkat bulat.
+- Kapal digambar ulang; bangunan punya rangka dinding dan garis genteng.
+- NPC tambah tampak depan, belakang, kanan, kiri saat diam.
+- Membangun: tombol di dekat objek, objek yang sama langsung siap lagi, layar ikut bergeser di tepi.
+- Loading hanya menyiapkan area sekitar; tombol segitiga dihapus.
+
 ## 1.3.0
 - Ternak: kandang ayam dan sapi.
 - Olahan: penggilingan, toko roti, pabrik susu dengan rantai bahan.
