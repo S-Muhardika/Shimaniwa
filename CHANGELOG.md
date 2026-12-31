@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.1
+- Build APK debug otomatis lewat GitHub Actions, dengan kunci debug tetap.
+
+## 1.8.0
+- Perluasan lahan: area bangun awal dibatasi di sekitar desa; beli perluasan 500 / 1500 / 4000 / 10000 koin, lalu seluruh pulau. Objek lama di luar batas tetap ada, tetapi tidak bisa dipindah ke luar batas.
+- Lag: hanya potongan peta sekitar layar yang digambar, maksimal 2 thread prioritas rendah, render dibatasi ~30 fps, warga di luar layar dilewati.
+- NPC 4 arah belum dikerjakan: sprite AI hanya punya tampak depan. Prompt asetnya ada di PROMPT_ASET.md.
+
 ## 1.6.0
 - Pohon baru dari aset AI dengan goyangan angin; tambah jeruk, kesemek, dedalu, cemara.
 - Tanaman 4 tahap; tambah teh, lobak, terong.

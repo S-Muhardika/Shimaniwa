@@ -34,3 +34,7 @@ Nama file: `ikon_<nama>.png`.
 | splash.png | 480x270 | floating Japanese island at sunrise, sakura and torii, wide scene, space for a title |
 | loading.png | 480x270 | calm turquoise sea with a small distant island |
 | app_icon.png | 512x512 | red torii on a tiny island, turquoise background, bold shape |
+
+## NPC 4 arah (1.8.0)
+Lampirkan gambar tampak depan karakter, satu karakter per gambar:
+"Pixel art character turnaround of this exact villager: front, back, left side, right side, in one horizontal row. Same outfit, proportions, palette and height, feet on one baseline, standing pose, transparent background, no shadow, no text."

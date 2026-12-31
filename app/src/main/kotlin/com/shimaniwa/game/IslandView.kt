@@ -96,8 +96,8 @@ class IslandView(context: Context) : View(context) {
     private val shade = cloud()
     private val chunks = LinkedHashMap<Int, Chunk>(128, 0.75f, true)
     private val pending = HashSet<Int>()
-    private val threads = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(2, 6)
-    private val pool = Executors.newFixedThreadPool(threads)
+    private val threads = (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 2)
+    private val pool = Executors.newFixedThreadPool(threads) { Thread(it).apply { priority = Thread.MIN_PRIORITY } }
     private var preview: Bitmap? = null
 
     private val store = context.getSharedPreferences("pulau", Context.MODE_PRIVATE)
@@ -258,7 +258,7 @@ class IslandView(context: Context) : View(context) {
         val old = moving
         val cost = if (old != null) 0 else COST[g.type]
         if (!canPlace(g) || eko.coins < cost) {
-            say(if (eko.coins < cost) "Koin kurang" else "Tidak bisa di sini")
+            say(if (eko.coins < cost) "Koin kurang" else if (!inLahan(g)) "Di luar lahan, perluas dulu" else "Tidak bisa di sini")
             play(R.raw.ui_gagal)
             return
         }
@@ -361,7 +361,28 @@ class IslandView(context: Context) : View(context) {
         if (visibility == VISIBLE && sound) sounds.autoResume() else sounds.autoPause()
     }
 
-    private fun canPlace(p: Placed) = placed.none {
+    private val radius = intArrayOf(14, 22, 32, 46)
+    private val landCost = intArrayOf(500, 1500, 4000, 10000)
+    private fun inLahan(p: Placed): Boolean {
+        val r = radius.getOrNull(eko.lahan) ?: return true
+        return p.u >= village.u - r && p.u + p.w <= village.u + r && p.v >= village.v - r && p.v + p.h <= village.v + r
+    }
+
+    private fun expand() {
+        val cost = landCost.getOrNull(eko.lahan) ?: return
+        if (eko.coins < cost) {
+            say("Koin kurang untuk perluasan")
+            play(R.raw.ui_gagal)
+            return
+        }
+        eko.coins -= cost
+        eko.lahan++
+        eko.save()
+        say("Lahan diperluas!")
+        play(R.raw.naik_level)
+    }
+
+    private fun canPlace(p: Placed) = inLahan(p) && placed.none {
         p.u < it.u + it.w && it.u < p.u + p.w && p.v < it.v + it.h && it.v < p.v + p.h
     } && fits(p.u, p.v, p.w, p.h, p.type == BRIDGE)
 
@@ -379,7 +400,7 @@ class IslandView(context: Context) : View(context) {
     private fun lay(p: Placed) {
         val others = placed.filterNot { it.type in ROADS && it.u == p.u && it.v == p.v }
         if (others.any { p.u - it.u in 0 until it.w && p.v - it.v in 0 until it.h }) return
-        if (!fits(p.u, p.v, 1, 1)) return
+        if (!inLahan(p) || !fits(p.u, p.v, 1, 1)) return
         if (eko.level < UNLOCK[p.type] || eko.coins < COST[p.type]) return
         eko.coins -= COST[p.type]
         if (!painted) {
@@ -652,8 +673,8 @@ class IslandView(context: Context) : View(context) {
         preview?.let { canvas.drawBitmap(it, null, Rect(0, 0, WORLD_W, WORLD_H), paint) }
 
         val missing = ArrayList<Pair<Int, Int>>()
-        for (cy in min(Math.floorDiv(y0, CHUNK), 0)..max(Math.floorDiv(y1, CHUNK), (WORLD_H - 1) / CHUNK))
-            for (cx in min(Math.floorDiv(x0, CHUNK), 0)..max(Math.floorDiv(x1, CHUNK), (WORLD_W - 1) / CHUNK)) {
+        for (cy in Math.floorDiv(y0, CHUNK) - 1..Math.floorDiv(y1, CHUNK) + 1)
+            for (cx in Math.floorDiv(x0, CHUNK) - 1..Math.floorDiv(x1, CHUNK) + 1) {
                 val c = chunks[(cy + 100) * 1000 + cx + 100]
                 if (c == null) {
                     missing.add(cx to cy)
@@ -671,6 +692,19 @@ class IslandView(context: Context) : View(context) {
                 }
             }
         request(missing)
+        val r = radius.getOrNull(eko.lahan)
+        if (tool != 0 && r != null) {
+            val a = village.u - r + 0.0
+            val b = village.u + r + 0.0
+            val c = village.v - r + 0.0
+            val d = village.v + r + 0.0
+            val q = listOf(a to c, b to c, b to d, a to d)
+            for (i in 0..3) {
+                val (p, n) = q[i] to q[(i + 1) % 4]
+                canvas.drawLine(isoX(p.first, p.second).toFloat(), isoY(p.first, p.second).toFloat(),
+                    isoX(n.first, n.second).toFloat(), isoY(n.first, n.second).toFloat(), surf)
+            }
+        }
 
         for (v in shoreV..shoreV + 8) for (u in dockU - 1..dockU + 1)
             gambar.draw(canvas, "dermaga", isoX(u + 0.5, v + 0.5).toFloat(), isoY(u + 0.5, v + 0.5).toFloat(), 0.0, 0, paint)
@@ -706,8 +740,8 @@ class IslandView(context: Context) : View(context) {
         if (anim) desa.step(t, dt)
         val walkers = desa.warga.filter { !it.inside }.sortedBy { it.y }
         var next = 0
-        fun walker(w: Warga) = gambar.draw(canvas, "npc_${w.kind}_${if (w.moving) "jalan" else "diam"}",
-            w.x.toFloat(), (w.y - w.lift).toFloat(), t, if (w.moving) w.dir else w.face, paint)
+        fun walker(w: Warga) { if (w.x > x0 - 40 && w.x < x1 + 40 && w.y > y0 - 10 && w.y < y1 + 60) gambar.draw(canvas, "npc_${w.kind}_${if (w.moving) "jalan" else "diam"}",
+            w.x.toFloat(), (w.y - w.lift).toFloat(), t, if (w.moving) w.dir else w.face, paint) }
         for (s in spots) {
             while (next < walkers.size && walkers[next].y < s.z) walker(walkers[next++])
             if (s.x < x0 - 180 || s.x > x1 + 180 || s.y < y0 - 90 || s.y > y1 + 260) continue
@@ -884,6 +918,8 @@ class IslandView(context: Context) : View(context) {
         val dark = 0xE6122F2A.toInt()
         val green = 0xEE2E7D46.toInt()
         val panel = if (tool == 1 && ghost == null) height - 100 * dp else height.toFloat()
+        if (tool == 1 && ghost == null && eko.lahan < radius.size)
+            button(canvas, RectF(width - 210 * dp, panel - 48 * dp, width - 8 * dp, panel - 8 * dp), green, "Perluas lahan (${landCost[eko.lahan]})") { expand() }
         if (tool == 1 && ghost == null) {
             bar.color = dark
             canvas.drawRect(0f, panel, width.toFloat(), height.toFloat(), bar)
@@ -1071,7 +1107,7 @@ class IslandView(context: Context) : View(context) {
                 drawUi(canvas)
                 drawGame(canvas)
                 if (help) drawHelp(canvas)
-                if (anim) postInvalidateOnAnimation() else postInvalidateDelayed(500)
+                postInvalidateDelayed(if (anim) 33L else 500L)
             }
             else -> drawSettings(canvas)
         }

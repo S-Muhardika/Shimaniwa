@@ -11,6 +11,8 @@ class Gambar(private val context: Context) {
     private val meta = JSONObject(context.assets.open("art/manifest.json").bufferedReader().use { it.readText() })
     // aset buatan AI menimpa aset bawaan yang namanya sama
     private val custom = JSONObject(context.assets.open("art/manifest_ai.json").bufferedReader().use { it.readText() })
+    private val src = Rect()
+    private val dst = RectF()
     private val cache = ConcurrentHashMap<String, Sheet>()
 
     private fun sheet(name: String) = cache.getOrPut(name) {
@@ -30,8 +32,9 @@ class Gambar(private val context: Context) {
         val k = s.k
         canvas.save()
         if (mirror) canvas.scale(-1f, 1f, x, y)
-        canvas.drawBitmap(s.bmp, Rect(frame * s.w, row * s.h, (frame + 1) * s.w, (row + 1) * s.h),
-            RectF(x - s.ax * k, y - s.ay * k, x + (s.w - s.ax) * k, y + (s.h - s.ay) * k), paint)
+        src.set(frame * s.w, row * s.h, (frame + 1) * s.w, (row + 1) * s.h)
+        dst.set(x - s.ax * k, y - s.ay * k, x + (s.w - s.ax) * k, y + (s.h - s.ay) * k)
+        canvas.drawBitmap(s.bmp, src, dst, paint)
         canvas.restore()
     }
 }

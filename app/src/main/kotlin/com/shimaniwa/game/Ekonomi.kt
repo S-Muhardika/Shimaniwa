@@ -48,6 +48,7 @@ private class Misi(val text: String, val target: Int, val reward: Int, val value
 
 class Ekonomi(private val store: SharedPreferences) {
     var coins = 0
+    var lahan = 0
     var xp = 0
     var levelUp = false
     val stock = IntArray(BARANG.size)
@@ -196,7 +197,7 @@ class Ekonomi(private val store: SharedPreferences) {
 
     fun save() {
         store.edit()
-            .putInt("coins", coins).putInt("xp", xp).putInt("goal", goal)
+            .putInt("coins", coins).putInt("lahan", lahan).putInt("xp", xp).putInt("goal", goal)
             .putString("stock", stock.joinToString(","))
             .putString("stat", stat.joinToString(","))
             .putString("plots", plots.entries.joinToString(";") { "${it.key.u},${it.key.v},${it.value.first},${it.value.second}" })
@@ -211,6 +212,7 @@ class Ekonomi(private val store: SharedPreferences) {
         coins = store.getInt("coins", 400)
         xp = store.getInt("xp", 0)
         goal = store.getInt("goal", 0)
+        lahan = store.getInt("lahan", 0)
         fun numbers(key: String) = (store.getString(key, "") ?: "").split(",").mapNotNull { it.toIntOrNull() }
         numbers("stock").forEachIndexed { i, n -> if (i < stock.size) stock[i] = n }
         numbers("stat").forEachIndexed { i, n -> if (i < stat.size) stat[i] = n }
@@ -234,7 +236,7 @@ class Ekonomi(private val store: SharedPreferences) {
     }
 
     fun reset() {
-        store.edit().remove("coins").remove("xp").remove("goal").remove("stock").remove("stat").remove("plots").remove("orders").remove("cargo").remove("jobs").remove("shipArrive").apply()
+        store.edit().remove("coins").remove("lahan").remove("xp").remove("goal").remove("stock").remove("stat").remove("plots").remove("orders").remove("cargo").remove("jobs").remove("shipArrive").apply()
         stock.fill(0)
         stat.fill(0)
         plots.clear()

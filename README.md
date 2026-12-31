@@ -23,16 +23,22 @@ Tap bangunan usaha untuk mulai produksi atau mengambil hasil. Tap pelabuhan untu
 ## Objek
 Sakura, shrine, torii, lentera, pinus, bambu, rumah, batu, batu besar, jembatan, setapak, jalan tanah, jalan aspal, maple, bunga, bangku, sumur, kios. Untuk jalan: pilih, lalu geser satu jari untuk menggambar (dua jari menggeser kamera), tekan **Selesai** bila sudah. Jembatan hanya bisa di air; yang lain di darat yang rata.
 
+## Perluasan lahan
+Buka menu **+**, lalu tombol **Perluas lahan**. Garis putih menunjukkan batas saat mode bangun.
+
 ## Warga
 Bangun rumah, lalu pasang jalan yang menempel ke rumah. Tiap rumah menghuni 2 warga, kuil 1. Warga berkunjung ke kios, sumur, bangku, atau kuil lewat jalan.
 
 ## Pembuka
-Splash, lalu loading singkat untuk area sekitar desa. Sisa pulau digambar sambil bermain.
+Splash, lalu loading singkat untuk area sekitar desa. Bagian lain digambar saat terlihat di layar.
 
 ## Pengaturan (ikon gear)
 Suara, animasi, grid, dan reset pulau. Matikan animasi kalau HP terasa berat.
 
-## Build
+## Build lewat GitHub
+Setiap push menjalankan workflow **Build APK debug**. Buka tab **Actions** > run terbaru > **Artifacts** > unduh `Shimaniwa-debug-apk`, ekstrak, lalu install. Kalau gagal, unduh `build-log`.
+
+## Build di HP
 1. Buka folder ini di Android Code Studio.
 2. Build lalu install. Package `com.shimaniwa.game`, minSdk 26.
 
